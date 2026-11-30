@@ -8,12 +8,11 @@ require (
 	github.com/pion/rtcp v1.2.19
 	github.com/pion/rtp v1.10.5
 	github.com/pion/webrtc/v4 v4.2.23
-	github.com/shibukawa/hwmediacodec v0.5.2
+	github.com/shibukawa/hwmediacodec v0.6.0
 	github.com/shibukawa/hwmediacodec/mediaformat v0.1.0
 )
 
 require (
-	github.com/Eyevinn/mp4ff v0.59.0 // indirect
 	github.com/ebitengine/purego v0.11.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/pion/datachannel v1.6.3 // indirect
@@ -29,6 +28,7 @@ require (
 	github.com/pion/stun/v4 v4.0.1 // indirect
 	github.com/pion/transport/v5 v5.1.1 // indirect
 	github.com/pion/turn/v5 v5.1.2 // indirect
+	github.com/shibukawa/hwmediacodec/audiocodec v0.1.0 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
 	golang.org/x/crypto v0.48.0 // indirect
 	golang.org/x/net v0.50.0 // indirect
