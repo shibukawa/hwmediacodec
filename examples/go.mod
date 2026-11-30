@@ -9,11 +9,11 @@ require (
 	github.com/gen2brain/h265 v0.2.3
 	github.com/hajimehoshi/ebiten/v2 v2.10.4
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
-	github.com/shibukawa/hwmediacodec v0.5.2
+	github.com/shibukawa/hwmediacodec v0.6.0
+	github.com/shibukawa/hwmediacodec/cmd/hwmediacodec v0.6.0
+	github.com/shibukawa/hwmediacodec/ebitenvideo v0.6.0
 	github.com/shibukawa/hwmediacodec/mediaformat v0.1.0
-	github.com/shibukawa/hwmediacodec/cmd/hwmediacodec v0.5.2
-	github.com/shibukawa/hwmediacodec/ebitenvideo v0.5.2
-	github.com/shibukawa/hwmediacodec/net/webrtc v0.5.2
+	github.com/shibukawa/hwmediacodec/net/webrtc v0.6.0
 )
 
 require (
@@ -41,6 +41,7 @@ require (
 	github.com/pion/transport/v5 v5.1.1 // indirect
 	github.com/pion/turn/v5 v5.1.2 // indirect
 	github.com/pion/webrtc/v4 v4.2.23 // indirect
+	github.com/shibukawa/hwmediacodec/audiocodec v0.1.0 // indirect
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef // indirect
 	github.com/tetratelabs/wazero v1.12.0 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
