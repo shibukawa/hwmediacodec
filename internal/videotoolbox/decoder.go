@@ -9,9 +9,9 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/videotoolbox/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // Decoders are reached from the VideoToolbox output callback through a
@@ -75,6 +75,7 @@ type pendingFrame struct {
 }
 
 type decoder struct {
+	codec.OrderHolder
 	mu      sync.Mutex
 	cfg     codec.DecoderConfig
 	vtCodec uint32
@@ -201,7 +202,7 @@ func (d *decoder) sendAnnexB(p codec.Packet) error {
 		d.waitKeyframe = false
 	}
 	data := lengthPrefixed(payload)
-	in := inflightFrame{pts: p.PTS, order: codec.PacketOrder(p)}
+	in := inflightFrame{pts: p.PTS, order: d.PacketOrder()}
 	err := d.decodePacket(data, in)
 	if err == errSessionInvalid {
 		return d.recoverSession(hasKeyframe, func() error { return d.decodePacket(data, in) })

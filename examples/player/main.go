@@ -40,8 +40,8 @@ import (
 	"github.com/shibukawa/hwmediacodec/ebitenvideo"
 	"github.com/shibukawa/hwmediacodec/examples/internal/bundled"
 	"github.com/shibukawa/hwmediacodec/examples/internal/fatal"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/webm"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/webm"
 )
 
 type game struct {

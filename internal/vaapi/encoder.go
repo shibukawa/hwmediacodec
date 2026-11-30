@@ -10,11 +10,11 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
 	"github.com/shibukawa/hwmediacodec/internal/hevc"
 	"github.com/shibukawa/hwmediacodec/internal/vaapi/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 const (
@@ -149,7 +149,7 @@ func newEncoder(cfg codec.EncoderConfig, dpy *display) (*encoder, error) {
 	// Profile and entrypoint.
 	candidates := encodeProfiles(cfg.Codec, cfg.Profile)
 	if len(candidates) == 0 {
-		return fail("profile " + cfg.Profile.String() + " is not available for " + cfg.Codec.String() + " on the vaapi backend")
+		return fail("profile " + cfg.Profile.String() + " is not available for " + cfg.Codec + " on the vaapi backend")
 	}
 	for _, p := range candidates {
 		if ep, ok := dpy.encodeEntrypoint(p); ok {
@@ -159,9 +159,9 @@ func newEncoder(cfg codec.EncoderConfig, dpy *display) (*encoder, error) {
 	}
 	if e.entrypoint == 0 {
 		if cfg.Profile != codec.ProfileDefault {
-			return fail("profile " + cfg.Profile.String() + " has no " + cfg.Codec.String() + " encode entrypoint on this driver (" + dpy.vendor + ")")
+			return fail("profile " + cfg.Profile.String() + " has no " + cfg.Codec + " encode entrypoint on this driver (" + dpy.vendor + ")")
 		}
-		return fail("the VA-API driver (" + dpy.vendor + ") offers no " + cfg.Codec.String() + " encode entrypoint")
+		return fail("the VA-API driver (" + dpy.vendor + ") offers no " + cfg.Codec + " encode entrypoint")
 	}
 	switch cfg.Codec {
 	case codec.HEVC:

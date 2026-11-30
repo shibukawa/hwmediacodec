@@ -7,10 +7,10 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 type countingSurfaces struct{ allocated, released int }

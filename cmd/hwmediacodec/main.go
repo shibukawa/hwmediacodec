@@ -43,8 +43,9 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/ivf"
+	"github.com/shibukawa/hwmediacodec/cmd/hwmediacodec/checker"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
+	"github.com/shibukawa/hwmediacodec/mediaformat/ivf"
 )
 
 func main() {
@@ -92,7 +93,7 @@ encode flags: -rate 30 -bitrate 4M -cbr -quality 0.7 -gop 60 -bframes -lowlatenc
 }
 
 func probe() error {
-	caps, err := hwmediacodec.Probe(context.Background())
+	caps, err := checker.Probe(context.Background())
 	if err != nil {
 		return err
 	}
@@ -123,7 +124,7 @@ func parseCodec(name string) (hwmediacodec.Codec, error) {
 	case "av1":
 		return hwmediacodec.AV1, nil
 	}
-	return 0, fmt.Errorf("unknown codec %q", name)
+	return "", fmt.Errorf("unknown codec %q", name)
 }
 
 // packetReader yields the packets of an input file: Annex-B access units

@@ -9,42 +9,23 @@ import (
 	"fmt"
 	"sync"
 	"sync/atomic"
+
+	"github.com/shibukawa/hwmediacodec/mediaformat"
 )
 
-// Codec identifies a coding format: the video formats H264, HEVC and AV1,
-// and the audio formats AAC and Opus.
-type Codec uint8
+// Codec identifies a coding format by name, as mediaformat does: the video
+// formats H264, HEVC and AV1 are the ones the backends handle (the audio
+// formats are github.com/shibukawa/hwmediacodec/audiocodec's).
+type Codec = mediaformat.Codec
 
 const (
-	H264 Codec = iota + 1
-	HEVC
-	AV1
-	// AAC is MPEG-4 AAC. A Packet holds one raw access unit (no ADTS
-	// header); see AudioFormat.Config.
-	AAC
-	// Opus is the Opus codec (RFC 6716). A Packet holds one Opus packet.
-	Opus
+	H264 = mediaformat.H264
+	HEVC = mediaformat.HEVC
+	AV1  = mediaformat.AV1
 )
 
-func (c Codec) String() string {
-	switch c {
-	case H264:
-		return "h264"
-	case HEVC:
-		return "hevc"
-	case AV1:
-		return "av1"
-	case AAC:
-		return "aac"
-	case Opus:
-		return "opus"
-	}
-	return fmt.Sprintf("codec(%d)", uint8(c))
-}
-
-// IsAudio reports whether c is an audio format, which NewAudioDecoder and
-// NewAudioEncoder serve instead of NewDecoder and NewEncoder.
-func (c Codec) IsAudio() bool { return c == AAC || c == Opus }
+// IsVideo reports whether c is a codec the video backends handle.
+func IsVideo(c Codec) bool { return c == H264 || c == HEVC || c == AV1 }
 
 // Direction selects decoding or encoding.
 type Direction uint8
@@ -215,8 +196,6 @@ type Capability struct {
 	Direction Direction
 	// Hardware is true when the backend reports a hardware engine for this
 	// capability. Software paths are only listed when a backend exposes them.
-	// It is false for the audio codecs, which are the operating system's
-	// software codecs on every platform.
 	Hardware bool
 	// MaxWidth and MaxHeight are 0 when the backend does not report limits.
 	MaxWidth  int
@@ -229,44 +208,22 @@ type Capability struct {
 	Device string
 }
 
-// Packet is one compressed access unit (one picture, or one frame of audio
-// samples). Decoders consume Packets and encoders produce them.
+// Packet is one compressed access unit (one picture). Decoders consume
+// Packets and encoders produce them. It is mediaformat.Packet, so the
+// container packages hand their packets over as they are.
 //
 // For H.264 and HEVC, Data holds a complete access unit in Annex-B
 // byte-stream form (start codes). Parameter sets (SPS/PPS/VPS) may be
 // included in-band; encoders put them in front of every keyframe. For AV1,
 // Data holds one temporal unit in the low-overhead OBU format (the content
 // of an IVF frame or an ISOBMFF sample), with or without temporal delimiter
-// OBUs; the sequence header travels in-band the same way. For AAC, Data is
-// one raw access unit and for Opus one Opus packet; neither carries its
-// configuration in-band (see AudioFormat).
-type Packet struct {
-	Data []byte
-	// PTS is the presentation timestamp in TimeScale units (see the
-	// options). Decoders pass it through to the resulting Frame; encoders
-	// copy it from the input Frame.
-	PTS int64
-	// DTS is the decode timestamp. Decoders treat it as informational.
-	// Encoders set it; it equals PTS unless B-frames are enabled, in which
-	// case packets arrive in decode order and DTS may lag PTS.
-	DTS int64
-	// Keyframe reports whether the access unit is a random access point. For
-	// decoder input it is a hint only; decoders inspect the bitstream
-	// themselves. Encoders set it authoritatively. Every audio packet is
-	// one.
-	Keyframe bool
-	// Duration is the presentation duration in TimeScale units, or 0 when
-	// it is not known. Audio encoders set it (the last packet of a stream
-	// is shorter than the others by the padding it carries); the video
-	// encoders leave it 0.
-	Duration int64
-
-	order Order
-}
+// OBUs; the sequence header travels in-band the same way.
+type Packet = mediaformat.Packet
 
 // Order is the display-order key the reorder layer derives for a picture
-// from its slice header. Decoders copy it from the Packet to the Frame they
-// produce for it.
+// from its slice header. It hands the key to the backend decoder before
+// the packet (OrderSetter) and the decoder copies it to the Frame it
+// produces for the packet.
 type Order struct {
 	// Seq counts coded video sequences: it increases whenever the picture
 	// order count restarts (IDR and BLA pictures). Frames of an older
@@ -279,11 +236,23 @@ type Order struct {
 	Reorder uint8
 }
 
-// SetPacketOrder attaches the display-order key to a packet.
-func SetPacketOrder(p *Packet, o Order) { p.order = o }
+// OrderSetter is implemented by backend decoders that carry display-order
+// keys: the reorder layer calls SetPacketOrder right before Send, and the
+// decoder attaches the key to the frame of that packet. Embed OrderHolder
+// to implement it.
+type OrderSetter interface {
+	SetPacketOrder(Order)
+}
 
-// PacketOrder returns the display-order key attached to a packet.
-func PacketOrder(p Packet) Order { return p.order }
+// OrderHolder holds the key of the packet being sent.
+type OrderHolder struct{ next Order }
+
+// SetPacketOrder implements OrderSetter.
+func (h *OrderHolder) SetPacketOrder(o Order) { h.next = o }
+
+// PacketOrder returns the key of the packet being sent (the zero Order
+// when no reorder layer runs).
+func (h *OrderHolder) PacketOrder() Order { return h.next }
 
 // Frame is one raw picture in CPU memory.
 //
@@ -392,7 +361,8 @@ type Encoder interface {
 var (
 	// ErrUnsupported is matched by errors.Is for every unsupported codec,
 	// direction, format or platform. The concrete error is *UnsupportedError.
-	ErrUnsupported = errors.New("hwmediacodec: unsupported")
+	// It is mediaformat.ErrUnsupported, so one test covers both.
+	ErrUnsupported = mediaformat.ErrUnsupported
 	// ErrAgain means "nothing to do right now": Receive has no output and the
 	// caller should Send more input, or Send cannot accept input until
 	// Receive has drained output.
@@ -400,8 +370,9 @@ var (
 	// ErrClosed is returned after Close.
 	ErrClosed = errors.New("hwmediacodec: closed")
 	// ErrInvalidData is returned for input that is not a usable bitstream or
-	// frame.
-	ErrInvalidData = errors.New("hwmediacodec: invalid data")
+	// frame. It is mediaformat.ErrInvalidData, so that a damaged file and a
+	// damaged packet are caught by one test.
+	ErrInvalidData = mediaformat.ErrInvalidData
 )
 
 // UnsupportedError explains which combination is unsupported and why.
@@ -509,13 +480,10 @@ type EncoderOption interface {
 	ApplyEncoder(*EncoderConfig)
 }
 
-// Option is accepted by every constructor: NewDecoder, NewEncoder,
-// NewAudioDecoder and NewAudioEncoder.
+// Option is accepted by both NewDecoder and NewEncoder.
 type Option interface {
 	DecoderOption
 	EncoderOption
-	AudioDecoderOption
-	AudioEncoderOption
 }
 
 // Backend is implemented by each platform package.

@@ -10,9 +10,9 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/nvidia/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 const (
@@ -206,7 +206,7 @@ func newEncoder(cfg codec.EncoderConfig, dev *device, api *sys.API) (*encoder, e
 			return err
 		}
 		if !ok {
-			return unsupportedEncode(cfg.Codec, "the GPU ("+dev.name+") has no NVENC engine for "+cfg.Codec.String())
+			return unsupportedEncode(cfg.Codec, "the GPU ("+dev.name+") has no NVENC engine for "+cfg.Codec)
 		}
 		if maxW, maxH := e.capability(sys.CapsWidthMax), e.capability(sys.CapsHeightMax); (maxW > 0 && cfg.Width > maxW) || (maxH > 0 && cfg.Height > maxH) {
 			return unsupportedEncode(cfg.Codec, fmt.Sprintf("%dx%d exceeds the NVENC maximum of %dx%d", cfg.Width, cfg.Height, maxW, maxH))

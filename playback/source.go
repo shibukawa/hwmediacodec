@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // ErrNotSeekable is returned by Player.Seek when the source is not a

@@ -11,7 +11,9 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
+	"github.com/shibukawa/hwmediacodec/mediaformat"
 )
 
 // AudioSource hands out the packets of an audio track together with the
@@ -20,8 +22,8 @@ import (
 // looping.
 type AudioSource interface {
 	hwmediacodec.PacketReader
-	// Format describes the stream (see hwmediacodec.AudioFormat).
-	Format() hwmediacodec.AudioFormat
+	// Format describes the stream (see mediaformat.AudioFormat).
+	Format() mediaformat.AudioFormat
 }
 
 // AudioDevice is what plays a Player's AudioStream: an audio player of the
@@ -62,10 +64,10 @@ type AudioDevice interface {
 type AudioStream struct {
 	src    AudioSource
 	seeker hwmediacodec.PacketSeeker // nil when the source cannot seek
-	dec    hwmediacodec.AudioDecoder
+	dec    audiocodec.Decoder
 	scale  int64 // PTS units per second
 
-	format      hwmediacodec.SampleFormat
+	format      audiocodec.SampleFormat
 	rate        int
 	channels    int
 	srcChannels int
@@ -109,9 +111,9 @@ const audioAhead = 2
 // silence instead.
 const audioWait = 30 * time.Millisecond
 
-func newAudioStream(src AudioSource, format hwmediacodec.SampleFormat, channels int, loop bool) (*AudioStream, error) {
+func newAudioStream(src AudioSource, format audiocodec.SampleFormat, channels int, loop bool) (*AudioStream, error) {
 	f := src.Format()
-	dec, err := hwmediacodec.NewAudioDecoder(context.Background(), f, hwmediacodec.WithSampleFormat(hwmediacodec.F32))
+	dec, err := audiocodec.NewDecoder(context.Background(), audiocodec.Format(f), audiocodec.WithSampleFormat(audiocodec.F32))
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +165,7 @@ func (s *AudioStream) SampleRate() int { return s.rate }
 func (s *AudioStream) Channels() int { return s.channels }
 
 // Format is the sample format: F32 unless WithAudioFormat said otherwise.
-func (s *AudioStream) Format() hwmediacodec.SampleFormat { return s.format }
+func (s *AudioStream) Format() audiocodec.SampleFormat { return s.format }
 
 // BytesPerSecond is the size of one second of the stream, which is what
 // turns a byte offset into a time.
@@ -419,8 +421,8 @@ func (s *AudioStream) restart(ctx context.Context, target int64) (pass int64, er
 
 func (s *AudioStream) decode(ctx context.Context, p hwmediacodec.Packet, gen uint64, pass int64) error {
 	for {
-		err := s.dec.Send(ctx, p)
-		if errors.Is(err, hwmediacodec.ErrAgain) {
+		err := s.dec.Send(ctx, audiocodec.Packet(p))
+		if errors.Is(err, audiocodec.ErrAgain) {
 			if err := s.receive(ctx, gen, pass); err != nil {
 				return err
 			}
@@ -444,7 +446,7 @@ func (s *AudioStream) drain(ctx context.Context, gen uint64, pass int64) error {
 func (s *AudioStream) receive(ctx context.Context, gen uint64, pass int64) error {
 	for {
 		f, err := s.dec.Receive(ctx)
-		if errors.Is(err, hwmediacodec.ErrAgain) || err == io.EOF {
+		if errors.Is(err, audiocodec.ErrAgain) || err == io.EOF {
 			return nil
 		}
 		if err != nil {
@@ -460,7 +462,7 @@ func (s *AudioStream) receive(ctx context.Context, gen uint64, pass int64) error
 // names within the pass, cut to the presentation (the samples before its
 // start are an encoder's delay, the ones behind its end padding) and to
 // what the reader has not passed yet.
-func (s *AudioStream) append(f *hwmediacodec.AudioFrame, gen uint64, pass int64) error {
+func (s *AudioStream) append(f *audiocodec.Frame, gen uint64, pass int64) error {
 	if f.SampleRate != s.rate || f.Channels != s.srcChannels {
 		return fmt.Errorf("playback: the audio decoder returns %d Hz with %d channels where the track announced %d Hz with %d", f.SampleRate, f.Channels, s.rate, s.srcChannels)
 	}
@@ -513,7 +515,7 @@ func (s *AudioStream) convert(in []float32) []byte {
 	n := len(in) / s.srcChannels
 	out := make([]byte, n*s.frameBytes)
 	put := func(i int, v float32) {
-		if s.format == hwmediacodec.F32 {
+		if s.format == audiocodec.F32 {
 			binary.LittleEndian.PutUint32(out[i*4:], math.Float32bits(v))
 			return
 		}

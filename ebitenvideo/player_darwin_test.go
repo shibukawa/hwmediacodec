@@ -16,8 +16,9 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/audio"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 	"github.com/shibukawa/hwmediacodec/playback"
 )
 
@@ -228,7 +229,7 @@ func TestSoundThroughResampler(t *testing.T) {
 	if stream == nil {
 		t.Skipf("no audio decoder: %v", core.AudioErr())
 	}
-	if stream.SampleRate() != from || stream.Channels() != 2 || stream.Format() != hwmediacodec.F32 {
+	if stream.SampleRate() != from || stream.Channels() != 2 || stream.Format() != audiocodec.F32 {
 		t.Fatalf("stream: %d Hz, %d channels, %s", stream.SampleRate(), stream.Channels(), stream.Format())
 	}
 	resampled := audio.ResampleReaderF32(stream, 0, from, to)

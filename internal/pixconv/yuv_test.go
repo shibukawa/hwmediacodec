@@ -296,7 +296,7 @@ func TestDecoderFollowsStreamColor(t *testing.T) {
 			{"no colour description, high definition", av1SequenceHeader(0x02), Color{BT709, false}},
 			{"smpte170m", av1SequenceHeader(0x83, 0x03, 0x03, 0x02), Color{BT601, false}},
 		}},
-		{codec.Codec(99), 1280, 720, []step{
+		{codec.Codec("vp8"), 1280, 720, []step{
 			{"other codec", h264SPS(h264.VUI{VideoSignalTypePresent: true, ColourDescriptionPresent: true, MatrixCoefficients: 6}), Color{BT709, false}},
 		}},
 	} {

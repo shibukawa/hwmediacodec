@@ -340,9 +340,9 @@ verification:
       note: Needs an NVIDIA GPU with driver 470.57+ and ffmpeg; not yet run.
     basis:
     - path: internal/nvidia/decoder.go
-      input_hash: 5d73da66bd053e7e88d3e65fe7ff793f997494228ffd8f3c7251de027e79ede4
+      input_hash: 9ba09a5f4b1f15b363b433b9ef8f8fcd6043904088d8377c4064c85f04666745
     - path: internal/nvidia/backend.go
-      input_hash: c63f7fa014fd5da1cf0bc1e6455579c25a0defb9e79842c615b8ad3bb6acf193
+      input_hash: 1fc864fba001e788033cae7a49e6a8ad3bd32b9b782bef8e20fcfe68ee627b92
     - path: internal/nvidia/device.go
       input_hash: 485608c7683c4aa2c1c7ed242037581c5be51f3e26deb6eb17716ec9b35e6b91
   hardware-encode:
@@ -358,9 +358,9 @@ verification:
       note: Needs an NVIDIA GPU with driver 470.57+ and ffmpeg; not yet run.
     basis:
     - path: internal/nvidia/encoder.go
-      input_hash: 2477197799934f3a958cb5eb632e52730336496bf924e255dd8d7f09af34f2d8
+      input_hash: ab5973f038ad997ef78b65b1f24111c66addf3be537b9667e2f963697f0192d6
     - path: internal/nvidia/backend.go
-      input_hash: c63f7fa014fd5da1cf0bc1e6455579c25a0defb9e79842c615b8ad3bb6acf193
+      input_hash: 1fc864fba001e788033cae7a49e6a8ad3bd32b9b782bef8e20fcfe68ee627b92
   nvlinux-layout-test:
     state: passed
     method: unit
@@ -419,7 +419,7 @@ verification:
     - path: internal/nvidia/device.go
       input_hash: 485608c7683c4aa2c1c7ed242037581c5be51f3e26deb6eb17716ec9b35e6b91
     - path: internal/nvidia/backend.go
-      input_hash: c63f7fa014fd5da1cf0bc1e6455579c25a0defb9e79842c615b8ad3bb6acf193
+      input_hash: 1fc864fba001e788033cae7a49e6a8ad3bd32b9b782bef8e20fcfe68ee627b92
   nvlinux-container-smoke-test:
     state: passed
     method: integration
@@ -436,11 +436,11 @@ verification:
         the Windows slice)
     basis:
     - path: backends_linux.go
-      input_hash: b106da06592f5f0280171dc91929743d479457839de6a9edf4eab2349bbcd385
+      input_hash: 8ee51933dfbc3b3444a766e906229d5dd1798d43f1b811328bfe48d4f79e0730
     - path: probe_test.go
-      input_hash: e8a4ee6a869e29eb4afc2b0f7d6544dcc0c6f684c31d144353bfa5d109592176
+      input_hash: 97eba95a7c75ab44f16cee131f76ae75af2042599c6d537e3dafa679d8bef757
     - path: internal/nvidia/backend.go
-      input_hash: c63f7fa014fd5da1cf0bc1e6455579c25a0defb9e79842c615b8ad3bb6acf193
+      input_hash: 1fc864fba001e788033cae7a49e6a8ad3bd32b9b782bef8e20fcfe68ee627b92
     - path: internal/nvidia/device.go
       input_hash: 485608c7683c4aa2c1c7ed242037581c5be51f3e26deb6eb17716ec9b35e6b91
   nvlinux-hardware-decode:
@@ -462,13 +462,13 @@ verification:
         min_num_decode_surfaces + 2 as the surface count.'
     basis:
     - path: internal/nvidia/decoder.go
-      input_hash: 5d73da66bd053e7e88d3e65fe7ff793f997494228ffd8f3c7251de027e79ede4
+      input_hash: 9ba09a5f4b1f15b363b433b9ef8f8fcd6043904088d8377c4064c85f04666745
     - path: internal/nvidia/backend.go
-      input_hash: c63f7fa014fd5da1cf0bc1e6455579c25a0defb9e79842c615b8ad3bb6acf193
+      input_hash: 1fc864fba001e788033cae7a49e6a8ad3bd32b9b782bef8e20fcfe68ee627b92
     - path: internal/nvidia/device.go
       input_hash: 485608c7683c4aa2c1c7ed242037581c5be51f3e26deb6eb17716ec9b35e6b91
     - path: decode_test.go
-      input_hash: ac98b671444f28cafc813e9a029d0af4752c3ad40d69937e2ab9179da3d7da5f
+      input_hash: d8b7629751493bd6d1c58280a67176ce8b4b237535b5e2d86915974015fccfef
   nvlinux-hardware-encode:
     state: not_run
     method: integration
@@ -487,11 +487,11 @@ verification:
         * frame duration; TestEncodeRGBAInput expects the BT.601 tag to match NVENC''s RGB conversion.'
     basis:
     - path: internal/nvidia/encoder.go
-      input_hash: 2477197799934f3a958cb5eb632e52730336496bf924e255dd8d7f09af34f2d8
+      input_hash: ab5973f038ad997ef78b65b1f24111c66addf3be537b9667e2f963697f0192d6
     - path: internal/nvidia/backend.go
-      input_hash: c63f7fa014fd5da1cf0bc1e6455579c25a0defb9e79842c615b8ad3bb6acf193
+      input_hash: 1fc864fba001e788033cae7a49e6a8ad3bd32b9b782bef8e20fcfe68ee627b92
     - path: encode_test.go
-      input_hash: 7cce17fc8a1cf8ebb768ac8e8e29467dfe2bd07b1f54c6df91bd8821ac6ca460
+      input_hash: 01f571c9d6eb114aa3c31b3b947f45095157f8ea0aff4a3e1d3599cf412c59c5
   nvlinux-cross-build-check:
     state: passed
     method: static
@@ -508,7 +508,7 @@ verification:
     - path: scripts/crossbuild.sh
       input_hash: 17e3eb8367799e71b70486751fde77b39e9f8358f3a3bec6a321cffd4d36c14e
     - path: backends_linux.go
-      input_hash: b106da06592f5f0280171dc91929743d479457839de6a9edf4eab2349bbcd385
+      input_hash: 8ee51933dfbc3b3444a766e906229d5dd1798d43f1b811328bfe48d4f79e0730
     - path: backends_other.go
       input_hash: a9f3d6017bf162492a1af1b1bd15a41d5f05a7a79f72cbd03ef045efa0187a65
   nvlinux-host-suite:
@@ -526,11 +526,11 @@ verification:
       path: probe_test.go
     basis:
     - path: probe_test.go
-      input_hash: e8a4ee6a869e29eb4afc2b0f7d6544dcc0c6f684c31d144353bfa5d109592176
+      input_hash: 97eba95a7c75ab44f16cee131f76ae75af2042599c6d537e3dafa679d8bef757
     - path: decode_test.go
-      input_hash: ac98b671444f28cafc813e9a029d0af4752c3ad40d69937e2ab9179da3d7da5f
+      input_hash: d8b7629751493bd6d1c58280a67176ce8b4b237535b5e2d86915974015fccfef
     - path: encode_test.go
-      input_hash: 7cce17fc8a1cf8ebb768ac8e8e29467dfe2bd07b1f54c6df91bd8821ac6ca460
+      input_hash: 01f571c9d6eb114aa3c31b3b947f45095157f8ea0aff4a3e1d3599cf412c59c5
   nvwin-windows-layout-oracle:
     state: passed
     method: static
@@ -582,7 +582,7 @@ verification:
     - path: scripts/crossbuild.sh
       input_hash: 17e3eb8367799e71b70486751fde77b39e9f8358f3a3bec6a321cffd4d36c14e
     - path: backends_windows.go
-      input_hash: 95d5afa01916a2486f2a7d5c64759d2861ed93fc78d19f0070258822a9e6262e
+      input_hash: fbdaf75f054445747ac732b818763350786a656e2a1279e687ee9efc818a46ec
     - path: backends_windows_amd64.go
       input_hash: 407cec921d166b9b447250cd9c0e15f55e2dbca78d5a3a1e4a92322eb646d595
     - path: backends_windows_arm64.go
@@ -590,7 +590,7 @@ verification:
     - path: internal/nvidia/sys/lib_windows.go
       input_hash: e53e8265065a3184c2b1d55ae0f8c704ebeb4c6a5edafe443a4ed642c8ad5b40
     - path: ebitenvideo/go.sum
-      input_hash: 9db9ccd778528312800d52e76b2b78dc7737ac42901597045d67a5a0221df6bc
+      input_hash: a70612b90a39cebc66308e2ad7e8c10cacaa5c47d4466f684bcbe179c84f9fb5
   nvwin-linux-regression:
     state: passed
     method: integration
@@ -634,11 +634,11 @@ verification:
       path: probe_test.go
     basis:
     - path: probe_test.go
-      input_hash: e8a4ee6a869e29eb4afc2b0f7d6544dcc0c6f684c31d144353bfa5d109592176
+      input_hash: 97eba95a7c75ab44f16cee131f76ae75af2042599c6d537e3dafa679d8bef757
     - path: decode_test.go
-      input_hash: ac98b671444f28cafc813e9a029d0af4752c3ad40d69937e2ab9179da3d7da5f
+      input_hash: d8b7629751493bd6d1c58280a67176ce8b4b237535b5e2d86915974015fccfef
     - path: hwmediacodec.go
-      input_hash: caf9a656ec615acdd0f367f7f6753f9e741af29e6f47b697070aceb99f7b0cc4
+      input_hash: eee641c7646515e7780b8d7940f727dd8ffcc69ec684edca0e554e72e9355d1b
   nvwin-windows-loader-run:
     state: not_run
     method: integration
@@ -661,7 +661,7 @@ verification:
     - path: internal/nvidia/sys/sys_test.go
       input_hash: 3399eb849d4a7fa97aeb93411e081aae50b8afe3f6627b0672b00febe40636d8
     - path: backends_windows.go
-      input_hash: 95d5afa01916a2486f2a7d5c64759d2861ed93fc78d19f0070258822a9e6262e
+      input_hash: fbdaf75f054445747ac732b818763350786a656e2a1279e687ee9efc818a46ec
   nvwin-hardware-decode-windows:
     state: not_run
     method: integration
@@ -680,13 +680,13 @@ verification:
         system stack (2 MB reserve in a non-cgo Windows binary).'
     basis:
     - path: internal/nvidia/decoder.go
-      input_hash: 5d73da66bd053e7e88d3e65fe7ff793f997494228ffd8f3c7251de027e79ede4
+      input_hash: 9ba09a5f4b1f15b363b433b9ef8f8fcd6043904088d8377c4064c85f04666745
     - path: internal/nvidia/device.go
       input_hash: 485608c7683c4aa2c1c7ed242037581c5be51f3e26deb6eb17716ec9b35e6b91
     - path: internal/nvidia/sys/types_cuvid.go
       input_hash: 136be8a7e94616b5610bea50115c343d3c69bf2bac5c7f669dbe06918eb45579
     - path: decode_test.go
-      input_hash: ac98b671444f28cafc813e9a029d0af4752c3ad40d69937e2ab9179da3d7da5f
+      input_hash: d8b7629751493bd6d1c58280a67176ce8b4b237535b5e2d86915974015fccfef
   nvwin-hardware-encode-windows:
     state: not_run
     method: integration
@@ -704,11 +704,11 @@ verification:
         picture is ready; the session uses the CUDA device type, not Direct3D.'
     basis:
     - path: internal/nvidia/encoder.go
-      input_hash: 2477197799934f3a958cb5eb632e52730336496bf924e255dd8d7f09af34f2d8
+      input_hash: ab5973f038ad997ef78b65b1f24111c66addf3be537b9667e2f963697f0192d6
     - path: internal/nvidia/sys/nvenc.go
       input_hash: 28e4e07e2c7f4ac6ffa47b4c88299aa94db45019ebf3ef3b056cc8f5988ac3ba
     - path: encode_test.go
-      input_hash: 7cce17fc8a1cf8ebb768ac8e8e29467dfe2bd07b1f54c6df91bd8821ac6ca460
+      input_hash: 01f571c9d6eb114aa3c31b3b947f45095157f8ea0aff4a3e1d3599cf412c59c5
 open_questions:
   nvwin-hardware-verification:
     text: Does the backend work on a Windows machine with an NVIDIA GPU? Nothing above the compile-time

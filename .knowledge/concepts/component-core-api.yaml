@@ -119,7 +119,7 @@ verification:
     - path: pipeline.go
       input_hash: 2001ad3a3086381e661c69205dfeaf6db3aaedd4f68b46d39f3f1d1b6373934d
     - path: packetio.go
-      input_hash: 2462de8f9f95372e69490ec28509ce4d158b2736c5a851f560471f1ee610087a
+      input_hash: 5e89676c5726bf40ef8246eaafa37cdcc410caae6971999a07e5def37f3a1b35
     - path: pipeline_test.go
       input_hash: 8a3fa62b3c6c49ffef2f4986ff0d05354a5893f89156a451aaee5ba8db9cff7b
     - path: packetio_test.go
@@ -128,7 +128,7 @@ verification:
       input_hash: 92474845987ac123a9b4ecb0353cd5a1eae669299491c1b8ee91de25f80072ef
     - path: internal/codec/image_test.go
       input_hash: 6afe0a42bf1c643c5e9d03dd5c1d74f9bf443bfaf70894e0dc51929016285472
-    - path: encoding/annexb/lengthprefixed_test.go
+    - path: mediaformat/annexb/lengthprefixed_test.go
       input_hash: 2a86c031d9f989b799b7955d090ae80500ffd07e11788a395d372841ea369974
   pipe-all-tests:
     state: passed
@@ -145,11 +145,11 @@ verification:
       note: Apple M3, macOS 27; run 2026-10-10
     basis:
     - path: examples/convert/main.go
-      input_hash: 469cad54a148009e6025e514cdf6ac6a4f25bb2fa916d6a8f812065f3e79ea16
+      input_hash: 1196059f547906d88e31b2cff374029e2458dc7f6d6c4fe413e4c8ed0334e115
     - path: examples/thumbnails/main.go
-      input_hash: 640a3826e3a6bf78c2b1be97378dd4536bea65783868237eaeabe4e64ff9aff4
+      input_hash: 296592fb79b3624ba2ae51c89a06da45a70164f4798eb8d420b363b59918faf4
     - path: capture/recorder.go
-      input_hash: 9ea4412e002c32d958fb8ede16acda86b6ca56c316a9040672b20d66a2668589
+      input_hash: 2345544933a0179cb86f35b12f218f7be2565cc3e11f80d2fb9e52a6a6401037
   pipe-cli-run:
     state: passed
     method: manual
@@ -167,7 +167,7 @@ verification:
         encode 45 H.264 frames
     basis:
     - path: cmd/hwmediacodec/main.go
-      input_hash: 0bdbdfdba8e20ff2cf2d49d1461c479845a4957b981741bbfbc8d19a869cfa3f
+      input_hash: 35dda2e6bbafbe6e801aa682871a36d551df181d272154c7ac90656c5e26fc12
   layout-layout-test-run:
     state: passed
     method: integration
@@ -178,13 +178,13 @@ verification:
       gpu: apple-silicon
     test: go test ./... in the core module, examples and ebitenvideo; go build for linux and windows
     evidence:
-      path: encoding/annexb/annexb_test.go
+      path: mediaformat/annexb/annexb_test.go
       locator: package
       note: Apple M3, macOS 27; run 2026-10-10
     basis:
-    - path: encoding/annexb/annexb.go
-      input_hash: f1dbac844585d09db6eecd608a42e189a55131cef3365b5c291a0505fa10178a
-    - path: mediacontainer/ivf/ivf.go
+    - path: mediaformat/annexb/annexb.go
+      input_hash: b32345bb292d2572a7a2fc64023ef3a308c6c2ce39f579949b0430cb8ffb87f4
+    - path: mediaformat/ivf/ivf.go
       input_hash: d36202342917da0d13a7115bfd60a350fc4401dbd2c62424a41cc72078ec71c7
 facts:
   api:

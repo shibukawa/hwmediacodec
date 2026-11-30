@@ -24,7 +24,7 @@ import (
 	"github.com/shibukawa/hwmediacodec"
 	"github.com/shibukawa/hwmediacodec/cmd/hwmediacodec/assets"
 	"github.com/shibukawa/hwmediacodec/ebitenvideo"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 )
 
 // Dummy exists for gomobile, which binds a package only when it exports
@@ -75,9 +75,6 @@ func (g *game) open() {
 	var parts []string
 	backend := "no hardware codec"
 	for _, c := range caps {
-		if c.Codec.IsAudio() {
-			continue // the summary is about the video engines
-		}
 		parts = append(parts, fmt.Sprintf("%s %s", c.Codec, c.Direction))
 		if len(parts) == 1 {
 			backend = c.Backend

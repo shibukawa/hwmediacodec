@@ -6,9 +6,9 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // Test streams: x264 settings chosen to exercise CAVLC and CABAC, POC types

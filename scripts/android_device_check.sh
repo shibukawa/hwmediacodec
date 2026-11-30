@@ -127,8 +127,8 @@ else
 fi
 # Audio: the framework's AAC and Opus codecs, which are software on every
 # device (no -software needed). The samples are compared on the host.
-cmp_audio() { go run ./internal/audiocmp "$@"; }
-go run ./internal/audiocmp -make -rate 48000 -channels 2 -seconds 2 > "$WORK/signal.pcm"
+cmp_audio() { go run ./audiocodec/internal/audiocmp "$@"; }
+go run ./audiocodec/internal/audiocmp -make -rate 48000 -channels 2 -seconds 2 > "$WORK/signal.pcm"
 ffmpeg -hide_banner -loglevel error -y -f s16le -ar 48000 -ac 2 -i "$WORK/signal.pcm" -c:a aac -b:a 128k "$WORK/in_aac.mp4"
 ffmpeg -hide_banner -loglevel error -y -f s16le -ar 48000 -ac 2 -i "$WORK/signal.pcm" -c:a aac -b:a 128k "$WORK/in_adts.aac"
 audio_in="in_aac.mp4 in_adts.aac"

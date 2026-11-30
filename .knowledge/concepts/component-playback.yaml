@@ -331,13 +331,13 @@ verification:
         a 12-frame 160x120 stream ends after the expected ticks with 0 skipped, loops 5 times
     basis:
     - path: ebitenvideo/player.go
-      input_hash: 9c0ba6b4bd63ad9aa41fdadacadeac0e1f936b3691fa85c182df2921a6ac67dd
+      input_hash: 1f8cf7225d9b76074818ba006676a36e6b3c369d8ed9aafbc17f770af842930f
     - path: playback/source.go
-      input_hash: 136d62719405e7beee38bd6e86ca3e1906bed87ab19e074bc50168487245dac7
+      input_hash: c192ebc888623c317cc2f234aaa20b6efdddb5294bcad1a01944ab302fea10ac
     - path: playback/timeline.go
       input_hash: f88d2b2065e6e331033904eeeddd422494a8f9db88b44f2ae8bf502a740ba282
     - path: ebitenvideo/player_darwin_test.go
-      input_hash: 8e5e59b02f81a2cb42c2c35c35755bae06b6470af685a28185c7509d960daba9
+      input_hash: c467c919dfa9a83af2a6f6a260a1a58d39ac8dda9abf8baf4e9b05ff68901f2c
   dor-module-build-check:
     state: passed
     method: static
@@ -353,9 +353,9 @@ verification:
       note: ebiten v2.10.4; the core go.mod still requires only purego
     basis:
     - path: ebitenvideo/go.mod
-      input_hash: 0702042ff5815edf660a38786ec6b940c7906da2b704b6a5ba97cdd33c0c4bfe
+      input_hash: 26a50065d53716635f11e61c43ad191479ca7b71c75c3d9d66aabe4b64886d13
     - path: go.mod
-      input_hash: 153196c513f12075f106d2d0aa17dd4283b15893bcaec5a3cedddca12ac43b62
+      input_hash: bdbe13e8bf712de4db460dcfe01d5c6adcac72ef2581c37f947ce22332bd877b
   browser-player-in-game-loop:
     state: passed
     method: integration
@@ -371,9 +371,9 @@ verification:
         stream as decoded on its own
     basis:
     - path: ebitenvideo/player_js_test.go
-      input_hash: 06153e70d72190bebc66926a567595a83af68db4bb71ae3310966b173ab45b97
+      input_hash: 557f702d516b6a959ba706c25684f56dd4221bb01e78f6a34ed7e0719c66ac80
     - path: ebitenvideo/player.go
-      input_hash: 9c0ba6b4bd63ad9aa41fdadacadeac0e1f936b3691fa85c182df2921a6ac67dd
+      input_hash: 1f8cf7225d9b76074818ba006676a36e6b3c369d8ed9aafbc17f770af842930f
   playback-playback-test:
     state: passed
     method: integration
@@ -390,9 +390,9 @@ verification:
       note: Apple M3, macOS 27; run 2026-10-10 - ended after 33 ticks with 12 shown and 0 skipped
     basis:
     - path: playback/player.go
-      input_hash: effae16c5fd57c05a96b57a40efe25e02945df87471b8900ee21d1044e97697c
+      input_hash: 3db1988b82228c8221e3cc244338f57d3a9d3a1a34e0fbf05e38ca005b57a9f2
     - path: playback/source.go
-      input_hash: 136d62719405e7beee38bd6e86ca3e1906bed87ab19e074bc50168487245dac7
+      input_hash: c192ebc888623c317cc2f234aaa20b6efdddb5294bcad1a01944ab302fea10ac
     - path: playback/timeline.go
       input_hash: f88d2b2065e6e331033904eeeddd422494a8f9db88b44f2ae8bf502a740ba282
     - path: playback/source_darwin_test.go
@@ -414,9 +414,9 @@ verification:
       note: run 2026-10-10, three times in a row
     basis:
     - path: ebitenvideo/player.go
-      input_hash: 9c0ba6b4bd63ad9aa41fdadacadeac0e1f936b3691fa85c182df2921a6ac67dd
+      input_hash: 1f8cf7225d9b76074818ba006676a36e6b3c369d8ed9aafbc17f770af842930f
     - path: ebitenvideo/player_darwin_test.go
-      input_hash: 8e5e59b02f81a2cb42c2c35c35755bae06b6470af685a28185c7509d960daba9
+      input_hash: c467c919dfa9a83af2a6f6a260a1a58d39ac8dda9abf8baf4e9b05ff68901f2c
   playback-texture-run:
     state: passed
     method: manual
@@ -433,7 +433,7 @@ verification:
         clip upright and in its colours (mp4.PacketSource -> playback -> ebitenvideo -> capture -> mp4.VideoFile)
     basis:
     - path: examples/texture/main.go
-      input_hash: 639aa06bec4fe658c7b79d1e1736a26fb044c5d913f42b1a8437b20aa355e8fa
+      input_hash: 1ba5a6cd19162c1cb870353168c9e7786e0420439ef7d375b5de82aee1d76376
   seek-source-seek-test:
     state: passed
     method: integration
@@ -449,13 +449,13 @@ verification:
       note: Apple M3, ffmpeg 9.0.1 (libx264 bf=2, g=25); run 2026-10-09
     basis:
     - path: playback/source.go
-      input_hash: 136d62719405e7beee38bd6e86ca3e1906bed87ab19e074bc50168487245dac7
+      input_hash: c192ebc888623c317cc2f234aaa20b6efdddb5294bcad1a01944ab302fea10ac
     - path: playback/seek_darwin_test.go
       input_hash: ec63797a5fe6e22a51d4dbf67bfab4ecc0e7b95f4307f17f0fb2bbd6391de280
     - path: ebitenvideo/player_darwin_test.go
-      input_hash: 8e5e59b02f81a2cb42c2c35c35755bae06b6470af685a28185c7509d960daba9
-    - path: encoding/annexb/annexb.go
-      input_hash: f1dbac844585d09db6eecd608a42e189a55131cef3365b5c291a0505fa10178a
+      input_hash: c467c919dfa9a83af2a6f6a260a1a58d39ac8dda9abf8baf4e9b05ff68901f2c
+    - path: mediaformat/annexb/annexb.go
+      input_hash: b32345bb292d2572a7a2fc64023ef3a308c6c2ce39f579949b0430cb8ffb87f4
   seek-player-seek-test:
     state: passed
     method: integration
@@ -471,7 +471,7 @@ verification:
       note: run 2026-10-09
     basis:
     - path: ebitenvideo/player.go
-      input_hash: 9c0ba6b4bd63ad9aa41fdadacadeac0e1f936b3691fa85c182df2921a6ac67dd
+      input_hash: 1f8cf7225d9b76074818ba006676a36e6b3c369d8ed9aafbc17f770af842930f
     - path: playback/timeline.go
       input_hash: f88d2b2065e6e331033904eeeddd422494a8f9db88b44f2ae8bf502a740ba282
     - path: playback/seek_darwin_test.go
@@ -503,16 +503,16 @@ verification:
       gpu: apple-silicon
     test: TestPacketSource
     evidence:
-      path: mediacontainer/mp4/packetsource_test.go
+      path: mediaformat/mp4/packetsource_test.go
       locator: TestPacketSource
       note: no hardware; ffmpeg-made MP4; run 2026-10-09
     basis:
-    - path: mediacontainer/mp4/packetsource.go
-      input_hash: 64a0784aede49a067477d2c6e1dcdcd6e1d5c782cd1239ca12a32605d3af242f
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
-    - path: mediacontainer/mp4/packetsource_test.go
-      input_hash: b2ab0e7e4b79301a46a879a20d4f9da0709daa39a0bd2bd8a31420393efcde13
+    - path: mediaformat/mp4/packetsource.go
+      input_hash: 7984dd282b18ed5cea22bc68a7fd906032a689ae659db8d704cecde4ae583f43
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
+    - path: mediaformat/mp4/packetsource_test.go
+      input_hash: e3068a1cc9047e38125ec712948b758592c923c5f1029c2b3ca18907b5ada1b3
   seek-annexb-offset-test:
     state: passed
     method: unit
@@ -523,13 +523,13 @@ verification:
       gpu: apple-silicon
     test: TestReaderOffset
     evidence:
-      path: encoding/annexb/annexb_test.go
+      path: mediaformat/annexb/annexb_test.go
       locator: TestReaderOffset
     basis:
-    - path: encoding/annexb/annexb.go
-      input_hash: f1dbac844585d09db6eecd608a42e189a55131cef3365b5c291a0505fa10178a
-    - path: encoding/annexb/annexb_test.go
-      input_hash: 5b5d474b15cb3d4dd902716e5853a662b0f8713d2bde18c9c2b588a808052373
+    - path: mediaformat/annexb/annexb.go
+      input_hash: b32345bb292d2572a7a2fc64023ef3a308c6c2ce39f579949b0430cb8ffb87f4
+    - path: mediaformat/annexb/annexb_test.go
+      input_hash: f8947742576c23217e0d0113c6fb13a82553ffe996d156dbdba7a961feda2234
   sound-playback-stream-tests:
     state: passed
     method: integration
@@ -546,9 +546,9 @@ verification:
       note: 2026-10-14 on an Apple M3, macOS 27 (AudioToolbox decoder, ffmpeg's AAC encoder)
     basis:
     - path: playback/audio.go
-      input_hash: 50658c4ab9df5ac409fa647523c7770f42704fca7d14920691d701ad5b56802a
+      input_hash: f51078168c1084c9949fc2b4af128dcf171b8397d20e7d6c0b9fc6b552dd3cc2
     - path: playback/audio_test.go
-      input_hash: abe4d1a10c796b92565c1c13987c7ee72526d157e6532def6bb9d4c692d36fd0
+      input_hash: 73e8d480aa1de42127cdcded463efe6e8a7511e52bb18fdff1a90f5bcbc2c80b
   sound-playback-stream-browser:
     state: passed
     method: integration
@@ -562,9 +562,9 @@ verification:
       note: 2026-10-14, Chrome 153 headless on an Apple M3 (WebCodecs AudioDecoder)
     basis:
     - path: playback/audio.go
-      input_hash: 50658c4ab9df5ac409fa647523c7770f42704fca7d14920691d701ad5b56802a
-    - path: internal/webcodecs/audiodecoder.go
-      input_hash: 204614d270f1f32e9c5609e6c54353880b847a5855352bc5fa350502b2c163bc
+      input_hash: f51078168c1084c9949fc2b4af128dcf171b8397d20e7d6c0b9fc6b552dd3cc2
+    - path: audiocodec/internal/webcodecs/audiodecoder.go
+      input_hash: 805100b787634c61766416c386c88fe3a59212ec685f51d8d7b4159ebd5d747c
   sound-playback-device-tests:
     state: passed
     method: integration
@@ -579,17 +579,17 @@ verification:
         fake device consumes 799 samples per 1/60 s tick in real time)
     basis:
     - path: playback/audio_darwin_test.go
-      input_hash: 7754a7ecc88271d252fea52819b19516fd60b9eb85b6934b1b7eef302a660b06
+      input_hash: 0f0526cf53a35a26a317470ebeb78246d17d37509954212178dc85ba71a43267
     - path: playback/player.go
-      input_hash: effae16c5fd57c05a96b57a40efe25e02945df87471b8900ee21d1044e97697c
+      input_hash: 3db1988b82228c8221e3cc244338f57d3a9d3a1a34e0fbf05e38ca005b57a9f2
     - path: playback/timeline.go
       input_hash: f88d2b2065e6e331033904eeeddd422494a8f9db88b44f2ae8bf502a740ba282
     - path: playback/source.go
-      input_hash: 136d62719405e7beee38bd6e86ca3e1906bed87ab19e074bc50168487245dac7
+      input_hash: c192ebc888623c317cc2f234aaa20b6efdddb5294bcad1a01944ab302fea10ac
     - path: playback/audio.go
-      input_hash: 50658c4ab9df5ac409fa647523c7770f42704fca7d14920691d701ad5b56802a
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
+      input_hash: f51078168c1084c9949fc2b4af128dcf171b8397d20e7d6c0b9fc6b552dd3cc2
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
   sound-ebitenvideo-tests:
     state: passed
     method: integration
@@ -604,11 +604,11 @@ verification:
         never becomes ready and the player runs on the tick clock after its wait
     basis:
     - path: ebitenvideo/player.go
-      input_hash: 9c0ba6b4bd63ad9aa41fdadacadeac0e1f936b3691fa85c182df2921a6ac67dd
+      input_hash: 1f8cf7225d9b76074818ba006676a36e6b3c369d8ed9aafbc17f770af842930f
     - path: ebitenvideo/player_darwin_test.go
-      input_hash: 8e5e59b02f81a2cb42c2c35c35755bae06b6470af685a28185c7509d960daba9
+      input_hash: c467c919dfa9a83af2a6f6a260a1a58d39ac8dda9abf8baf4e9b05ff68901f2c
     - path: ebitenvideo/go.mod
-      input_hash: 0702042ff5815edf660a38786ec6b940c7906da2b704b6a5ba97cdd33c0c4bfe
+      input_hash: 26a50065d53716635f11e61c43ad191479ca7b71c75c3d9d66aabe4b64886d13
   sound-live-run-macos:
     state: passed
     method: manual
@@ -627,11 +627,11 @@ verification:
         (4 steps back of up to 2.7 ms before it), largest 33 ms; 0 to 1 skipped frames; no audio error'
     basis:
     - path: ebitenvideo/player.go
-      input_hash: 9c0ba6b4bd63ad9aa41fdadacadeac0e1f936b3691fa85c182df2921a6ac67dd
+      input_hash: 1f8cf7225d9b76074818ba006676a36e6b3c369d8ed9aafbc17f770af842930f
     - path: examples/internal/bundled/bundled.go
-      input_hash: 7c496af2857489002c987f6a9f893b456007a7cd996bc57ff142df8c5a006de5
+      input_hash: 0135652da6e60665cbadd44685e52637fa0afe0da0fa25965d574cc224388f0f
     - path: playback/player.go
-      input_hash: effae16c5fd57c05a96b57a40efe25e02945df87471b8900ee21d1044e97697c
+      input_hash: 3db1988b82228c8221e3cc244338f57d3a9d3a1a34e0fbf05e38ca005b57a9f2
   sound-live-run-chrome:
     state: passed
     method: manual
@@ -651,9 +651,9 @@ verification:
         whole run stays on the tick clock.'
     basis:
     - path: playback/player.go
-      input_hash: effae16c5fd57c05a96b57a40efe25e02945df87471b8900ee21d1044e97697c
-    - path: internal/webcodecs/audiodecoder.go
-      input_hash: 204614d270f1f32e9c5609e6c54353880b847a5855352bc5fa350502b2c163bc
+      input_hash: 3db1988b82228c8221e3cc244338f57d3a9d3a1a34e0fbf05e38ca005b57a9f2
+    - path: audiocodec/internal/webcodecs/audiodecoder.go
+      input_hash: 805100b787634c61766416c386c88fe3a59212ec685f51d8d7b4159ebd5d747c
   sound-mp4-offset-tests:
     state: passed
     method: integration
@@ -663,15 +663,15 @@ verification:
       platform: darwin
     test: go test ./mediacontainer/mp4/ -run 'TestMuxAudioWithVideo'
     evidence:
-      path: mediacontainer/mp4/audio_test.go
+      path: internal/containertest/mp4_audio_test.go
       note: 2026-10-14 on an Apple M3; offsets 0, +500 ms, -250 ms and +500 ms at wall-clock timestamps
     basis:
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
-    - path: mediacontainer/mp4/audio.go
-      input_hash: 7b3cffc1564fa912b60859ee143efdf199626b0fdb6f5f954d36cbae4e294f70
-    - path: mediacontainer/mp4/audio_test.go
-      input_hash: d113a2b9aea5d5ca49df9f732f7abe5e51d20a03af54bbf3d98e96bea834bd96
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
+    - path: mediaformat/mp4/audio.go
+      input_hash: a5c7c9e6eff695e7cfc160f5af79cbcc2ef6914a67e0b2c6b7753a5564164739
+    - path: internal/containertest/mp4_audio_test.go
+      input_hash: 1d4c7dfdecfe1e5e8f7249c39671a14e2f0a636cb7e9d87345c7ead9f224b15e
   sound-listening-run:
     state: not_run
     method: manual
@@ -704,11 +704,11 @@ verification:
       note: 2026-10-14 on an Apple M3, macOS 27, go1.27.0, Chrome 153
     basis:
     - path: examples/go.sum
-      input_hash: f50d0dd80b22b1f990343b6d5a0c76fb1287ea035ce5651baaa85def4ff9e477
+      input_hash: 3253dac18cbc3ae4c36fe1dfe3c46eb78ea4d0c2a7efa2e8cb520ff3f4fa0f15
     - path: examples/player/main.go
-      input_hash: 1a1bb985534e710e4e65c2f48b872d0a101b1983df79d9e2a2acf436398d4c82
+      input_hash: 484e8f4f9a95aa4060dcb18aae6575928ace3fa38a1e591c4358ad3458d347f5
     - path: playback/player.go
-      input_hash: effae16c5fd57c05a96b57a40efe25e02945df87471b8900ee21d1044e97697c
+      input_hash: 3db1988b82228c8221e3cc244338f57d3a9d3a1a34e0fbf05e38ca005b57a9f2
 facts:
   api:
     ebitenvideo: NewPlayer(r io.Reader, codec, fps, WithLoop|WithSoftwareFallback|WithPrefetch) -> Player{Play,

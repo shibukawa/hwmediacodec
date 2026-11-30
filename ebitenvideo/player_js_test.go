@@ -14,8 +14,8 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // loopGame plays a stream in a real Ebitengine game loop, stops on a frame

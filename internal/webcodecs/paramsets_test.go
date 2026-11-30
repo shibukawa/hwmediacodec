@@ -7,9 +7,9 @@ import (
 	"github.com/Eyevinn/mp4ff/avc"
 	mp4hevc "github.com/Eyevinn/mp4ff/hevc"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // splitSets separates the parameter sets of a stream's first access unit
@@ -41,7 +41,7 @@ func splitSets(t *testing.T, c codec.Codec, stream []byte) (sets [3][][]byte, re
 // unit it was made from.
 func TestAddDescription(t *testing.T) {
 	for _, c := range []codec.Codec{codec.H264, codec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			s := testutil.GenerateStream(t, c, 320, 240, 2)
 			sets, rest := splitSets(t, c, testutil.ReadFile(t, s.Path))
 

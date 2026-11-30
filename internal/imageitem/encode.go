@@ -13,8 +13,8 @@ import (
 	"github.com/Eyevinn/mp4ff/mp4"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	hevcps "github.com/shibukawa/hwmediacodec/internal/hevc"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // Options control Encode.
@@ -82,7 +82,7 @@ func hevcColours(sps []byte) nclx {
 // AV1) file. The alpha channel is not stored. Nothing is written to w
 // unless encoding succeeded.
 func Encode(w io.Writer, img image.Image, o Options) error {
-	if o.Codec == 0 {
+	if o.Codec == "" {
 		o.Codec = hwmediacodec.HEVC
 	}
 	if o.Codec != hwmediacodec.HEVC && o.Codec != hwmediacodec.AV1 {

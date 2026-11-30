@@ -12,7 +12,7 @@ import (
 
 	"github.com/shibukawa/hwmediacodec/internal/av1"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/ivf"
+	"github.com/shibukawa/hwmediacodec/mediaformat/ivf"
 )
 
 // readIVF returns the temporal units of an IVF file.

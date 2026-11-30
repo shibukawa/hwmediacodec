@@ -169,7 +169,7 @@ func (c *check) startPlayback() {
 	// stage can be tried at all, and the report says so.
 	software := true
 	for _, cp := range c.r.Caps() {
-		if !cp.Codec.IsAudio() && cp.Direction == hwmediacodec.Decode && cp.Hardware {
+		if cp.Direction == hwmediacodec.Decode && cp.Hardware {
 			software = false
 		}
 	}

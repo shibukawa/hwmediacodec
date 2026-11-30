@@ -212,7 +212,7 @@ verification:
       path: scripts/mobilebuild.sh
     basis:
     - path: scripts/mobilebuild.sh
-      input_hash: 77ca7345236bbe4b67e91e0e11f5c7d71a3a120f7e93b6f605c0851535e3a6ee
+      input_hash: 04eef28d6cf34c3035937461d05619dcbbb92245a47f0320c4c5286e3ca32bb7
   android-build:
     state: passed
     method: static
@@ -227,9 +227,9 @@ verification:
     - path: internal/mediacodec/backend.go
       input_hash: 9d34e03aa492bbc9c9785274841e5c147586d578a151678651420781eb185deb
     - path: internal/mediacodec/decoder.go
-      input_hash: 400df009104253567f69ee570a1fc079481fbb85de06a808850c7d291cbd4f32
+      input_hash: 15eeaac98f69a452d68c78efda7b97c33ec30474480f8417553a930d16577141
     - path: internal/mediacodec/encoder.go
-      input_hash: 93ce51dd71783cd97b358950120fb5d7b63ca87e841872a41fe8b9631a1d19dc
+      input_hash: bcaf365d2f1eeba5b6f263e63fc8fa917ce92d06a974acae48481ddf2b76014b
     - path: internal/mediacodec/common.go
       input_hash: 7386ca0c29a30f5763b005b11660787a09ec66421acbbb1336276cc7b5dbcb1b
     - path: internal/mediacodec/sys/sys.go
@@ -271,17 +271,17 @@ verification:
         transcode h264->hevc 30 frames'
     basis:
     - path: scripts/android_device_check.sh
-      input_hash: 251107a808e867e7734974447ae1cbfd46d9cf87954e2b5a4dfbdc0620ed7954
+      input_hash: 3453f88c6926e7391c0a2643aa2bdbadf923c3b7bcc087ba2b9e0c9fdb9857f0
     - path: internal/mediacodec/decoder.go
-      input_hash: 400df009104253567f69ee570a1fc079481fbb85de06a808850c7d291cbd4f32
+      input_hash: 15eeaac98f69a452d68c78efda7b97c33ec30474480f8417553a930d16577141
     - path: internal/mediacodec/encoder.go
-      input_hash: 93ce51dd71783cd97b358950120fb5d7b63ca87e841872a41fe8b9631a1d19dc
+      input_hash: bcaf365d2f1eeba5b6f263e63fc8fa917ce92d06a974acae48481ddf2b76014b
     - path: internal/mediacodec/layout.go
       input_hash: d3915fc2370f221adbdcb09c5ae2955a355348b7b37fe924345309e89674fd05
     - path: internal/mediacodec/sys/types.go
       input_hash: ae6a67214c33ef586fb688d309343eddf8e1b67262fad2e4b2ad2ac581841a58
     - path: internal/reorder/decoder.go
-      input_hash: a5f21bbe75eabbb1269f8bf0e0373d880d6d75999876fc9a9ce67a0f960e94e1
+      input_hash: c852d2d4d75399efb98fa13775a2039b1ad2ec10341179fa39b6cbe7e5753a59
   device-run:
     state: passed
     method: manual
@@ -312,15 +312,15 @@ verification:
     - path: internal/mediacodec/backend.go
       input_hash: 9d34e03aa492bbc9c9785274841e5c147586d578a151678651420781eb185deb
     - path: internal/mediacodec/decoder.go
-      input_hash: 400df009104253567f69ee570a1fc079481fbb85de06a808850c7d291cbd4f32
+      input_hash: 15eeaac98f69a452d68c78efda7b97c33ec30474480f8417553a930d16577141
     - path: internal/mediacodec/encoder.go
-      input_hash: 93ce51dd71783cd97b358950120fb5d7b63ca87e841872a41fe8b9631a1d19dc
+      input_hash: bcaf365d2f1eeba5b6f263e63fc8fa917ce92d06a974acae48481ddf2b76014b
     - path: internal/mediacodec/common.go
       input_hash: 7386ca0c29a30f5763b005b11660787a09ec66421acbbb1336276cc7b5dbcb1b
     - path: internal/mediacodec/sys/sys.go
       input_hash: b8fe1267da557caeaacf13a1b8e1c60734d04db5222777b466170288f2dc53ac
     - path: backends_android.go
-      input_hash: b1b4f051aab84e06030da9e56e930cc9ac0e21389bacbfffb70bae537737838b
+      input_hash: b8c2ea48b801e7fe0da6d31e02edf574781ef3b05bf75490682b79f5325b474c
   android-unit-tests:
     state: passed
     method: unit
@@ -344,7 +344,7 @@ verification:
     - path: internal/mediacodec/names_test.go
       input_hash: fecb9d27534a0d795918223fb1037c33653fc7bbecd2625a3a964e82e42cf1ea
     - path: internal/mediacodec/paramsets.go
-      input_hash: 5d45e8ee7ffbbd1e61d993846bbb506c70ba514329e54483052c770931efd549
+      input_hash: f6f45f729db38025ac917944629a32a8738e52495c3efa8aa1e3251185f4f5be
     - path: internal/mediacodec/sys/types.go
       input_hash: ae6a67214c33ef586fb688d309343eddf8e1b67262fad2e4b2ad2ac581841a58
     - path: internal/mediacodec/sys/types_test.go
@@ -361,7 +361,7 @@ verification:
       path: backends_android.go
     basis:
     - path: backends_android.go
-      input_hash: b1b4f051aab84e06030da9e56e930cc9ac0e21389bacbfffb70bae537737838b
+      input_hash: b8c2ea48b801e7fe0da6d31e02edf574781ef3b05bf75490682b79f5325b474c
     - path: backends_other.go
       input_hash: a9f3d6017bf162492a1af1b1bd15a41d5f05a7a79f72cbd03ef045efa0187a65
   android-aar-build:
@@ -380,13 +380,13 @@ verification:
         (no Gradle)
     basis:
     - path: examples/mobile/mobile.go
-      input_hash: b25996e323bc6cfe7e55b935853dce285d66440ff810bab2696b8669d862a607
+      input_hash: b0da2591507a21a940833d515aadd056aedd48bd95b6d631e06fa794bb772af0
     - path: examples/mobile/init_mobile.go
       input_hash: e9daa7358f78a9f2e735fd33572dcf91041c2e0bc8b7f696650ac6923ee7ee23
     - path: examples/mobile/android/app/build.gradle.kts
       input_hash: 118c6d520ac82e17cc2c32d8cd42c3981a5dab1e732076290c1cc26dbd6fb3d7
     - path: examples/mobile/android/app/src/main/java/jp/shibu/hwmediacodec/player/MainActivity.java
-      input_hash: 325cca59c4d5cf4e523e82a89ab5e047504d44a10cd19e1d9d3cda14fc36227e
+      input_hash: a510f7a074e69c6b272f3ce9e59f1bae11c613977931a3bc39b4a077f55597fd
   android-emulator-run:
     state: passed
     method: integration
@@ -401,13 +401,13 @@ verification:
         header key, reorder-layer flush drain)
     basis:
     - path: scripts/android_device_check.sh
-      input_hash: 251107a808e867e7734974447ae1cbfd46d9cf87954e2b5a4dfbdc0620ed7954
+      input_hash: 3453f88c6926e7391c0a2643aa2bdbadf923c3b7bcc087ba2b9e0c9fdb9857f0
     - path: internal/mediacodec/decoder.go
-      input_hash: 400df009104253567f69ee570a1fc079481fbb85de06a808850c7d291cbd4f32
+      input_hash: 15eeaac98f69a452d68c78efda7b97c33ec30474480f8417553a930d16577141
     - path: internal/mediacodec/encoder.go
-      input_hash: 93ce51dd71783cd97b358950120fb5d7b63ca87e841872a41fe8b9631a1d19dc
+      input_hash: bcaf365d2f1eeba5b6f263e63fc8fa917ce92d06a974acae48481ddf2b76014b
     - path: internal/reorder/decoder.go
-      input_hash: a5f21bbe75eabbb1269f8bf0e0373d880d6d75999876fc9a9ce67a0f960e94e1
+      input_hash: c852d2d4d75399efb98fa13775a2039b1ad2ec10341179fa39b6cbe7e5753a59
   android-emulator-app-run:
     state: passed
     method: manual
@@ -426,9 +426,9 @@ verification:
     - path: examples/mobile/android/build-apk.sh
       input_hash: 0118e28b905db3105f9cd95d0eaaf0bb2833eed89826b993e9816e3401403022
     - path: examples/mobile/android/app/src/main/java/jp/shibu/hwmediacodec/player/MainActivity.java
-      input_hash: 325cca59c4d5cf4e523e82a89ab5e047504d44a10cd19e1d9d3cda14fc36227e
+      input_hash: a510f7a074e69c6b272f3ce9e59f1bae11c613977931a3bc39b4a077f55597fd
     - path: examples/mobile/mobile.go
-      input_hash: b25996e323bc6cfe7e55b935853dce285d66440ff810bab2696b8669d862a607
+      input_hash: b0da2591507a21a940833d515aadd056aedd48bd95b6d631e06fa794bb772af0
   android-device-run:
     state: passed
     method: manual
@@ -462,7 +462,7 @@ verification:
         install), which replaces the deprecated sdkmanager in cmdline-tools 15859902
     basis:
     - path: scripts/mobilebuild.sh
-      input_hash: 77ca7345236bbe4b67e91e0e11f5c7d71a3a120f7e93b6f605c0851535e3a6ee
+      input_hash: 04eef28d6cf34c3035937461d05619dcbbb92245a47f0320c4c5286e3ca32bb7
     - path: scripts/crossbuild.sh
       input_hash: 17e3eb8367799e71b70486751fde77b39e9f8358f3a3bec6a321cffd4d36c14e
   audiomc-emulator-audio-run:
@@ -480,18 +480,18 @@ verification:
         and Opus with 312, ffmpeg decoding both to the input at shift 0; rerun 2026-10-16 after the bounded
         encoder pump and the output range checks with the same results'
     basis:
-    - path: internal/mediacodec/audio.go
-      input_hash: ac5a5e5939835c23a415dacf18098297dfe573db5d57a8862adc1a9a3021f08c
-    - path: internal/mediacodec/audioenc.go
-      input_hash: 685a295cd81aec61a926441374f153021e469f017c6eb4d8cc2829f2e4ea7de5
-    - path: internal/audioutil/trial.go
-      input_hash: 4170b8a7eacac3ad1f75298f830f3fc0624ae1b3c5ecd23af7f8373bede4d25f
+    - path: audiocodec/internal/mediacodec/audio.go
+      input_hash: e11dff03cab55adb68c760880ea84a77fc5494a94a24cc099cc41c6928c57563
+    - path: audiocodec/internal/mediacodec/audioenc.go
+      input_hash: fc7ca5af0a097d1c7de5f11256323a644ec6b358daeb7445f33555252dcb6963
+    - path: audiocodec/internal/audioutil/trial.go
+      input_hash: a8aa96dd46b26b7d3f333f76463712766ffbc9c87a88a3004859a7381f82d7c9
     - path: cmd/hwmediacodec/audio.go
-      input_hash: 36bfd49ed6bfa49093acabc152599b6cf7cd94e2e95df5d6c784d4319d3cdd7a
-    - path: internal/audiocmp/main.go
-      input_hash: 6a0fecb727d28b42aae08dc49bbd5012efba2896b55c3a3399de4e470418523a
+      input_hash: 2cba78649a4248d5c4af39cba7cea08dcd9586bfd61e6a28ba2259ce98d05c0c
+    - path: audiocodec/internal/audiocmp/main.go
+      input_hash: 619723bb4edb002be1fa63db02442fcf7ec8931156f3b6a1329f9eace21a790d
     - path: scripts/android_device_check.sh
-      input_hash: 251107a808e867e7734974447ae1cbfd46d9cf87954e2b5a4dfbdc0620ed7954
+      input_hash: 3453f88c6926e7391c0a2643aa2bdbadf923c3b7bcc087ba2b9e0c9fdb9857f0
   audiomc-device-audio-run:
     state: not_run
     method: manual
@@ -511,15 +511,15 @@ verification:
       platform: android
     test: go test -c ./internal/mediacodec with the NDK, then ./mediacodec.test -test.run LongFrame over adb
     evidence:
-      path: internal/mediacodec/audioenc_longframe_test.go
+      path: audiocodec/internal/mediacodec/audioenc_longframe_test.go
       note: '2026-10-16, Android 14 (API 34, arm64) emulator on an Apple M3 (c2.android.aac encoder), 8.2 s; the whole package test binary and SOFTWARE=1 scripts/android_device_check.sh passed too'
     basis:
-    - path: internal/mediacodec/audioenc.go
-      input_hash: 685a295cd81aec61a926441374f153021e469f017c6eb4d8cc2829f2e4ea7de5
-    - path: internal/mediacodec/audioenc_longframe_test.go
-      input_hash: b9dbc98db84d53d479194ecae9009249b5cd381de9eb67314820468f55a84d88
-    - path: internal/testutil/longframe.go
-      input_hash: fa710ae2501ad987fa3430c72a0ef8ba856586b832e90359ef36f758cc4d2dfe
+    - path: audiocodec/internal/mediacodec/audioenc.go
+      input_hash: fc7ca5af0a097d1c7de5f11256323a644ec6b358daeb7445f33555252dcb6963
+    - path: audiocodec/internal/mediacodec/audioenc_longframe_test.go
+      input_hash: c59593700e71700db2993f0287336e75e9103abdae84f480d6459a1a4aacefe7
+    - path: audiocodec/internal/testutil/longframe.go
+      input_hash: 521805ec04a3841c0886c6bfbe61b6e382073b53e4fc9674c557fcda676a10fd
 facts:
   library: libmediandk.so (dlopen; part of every Android system image, public NDK API)
   api_model: full decoder/encoder; synchronous dequeue/queue with timeouts, no AMediaCodec_setAsyncNotifyCallback

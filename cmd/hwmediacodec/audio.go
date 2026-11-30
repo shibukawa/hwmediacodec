@@ -11,16 +11,18 @@ import (
 	"strings"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/adts"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/webm"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
+	"github.com/shibukawa/hwmediacodec/mediaformat"
+	"github.com/shibukawa/hwmediacodec/mediaformat/adts"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/webm"
 )
 
 // audioInput is an audio stream of a file: an ADTS file (.aac), the Opus
 // track of a WebM file or the audio track of an MP4 file.
 type audioInput interface {
 	hwmediacodec.PacketReader
-	Format() hwmediacodec.AudioFormat
+	Format() mediaformat.AudioFormat
 }
 
 func openAudioInput(path string) (audioInput, io.Closer, error) {
@@ -60,12 +62,12 @@ func openAudioInput(path string) (audioInput, io.Closer, error) {
 	return a.PacketSource(), d, nil
 }
 
-func parseSampleFormat(name string) (hwmediacodec.SampleFormat, error) {
+func parseSampleFormat(name string) (audiocodec.SampleFormat, error) {
 	switch strings.ToLower(name) {
 	case "s16":
-		return hwmediacodec.S16, nil
+		return audiocodec.S16, nil
 	case "f32":
-		return hwmediacodec.F32, nil
+		return audiocodec.F32, nil
 	}
 	return 0, fmt.Errorf("unknown sample format %q (s16 or f32)", name)
 }
@@ -101,7 +103,7 @@ func decodeAudio(args []string) error {
 
 	ctx := context.Background()
 	format := src.Format()
-	dec, err := hwmediacodec.NewAudioDecoder(ctx, format, hwmediacodec.WithSampleFormat(sf))
+	dec, err := audiocodec.NewDecoder(ctx, audiocodec.Format(format), audiocodec.WithSampleFormat(sf))
 	if err != nil {
 		return err
 	}
@@ -111,7 +113,7 @@ func decodeAudio(args []string) error {
 	drain := func() error {
 		for {
 			f, err := dec.Receive(ctx)
-			if errors.Is(err, hwmediacodec.ErrAgain) || err == io.EOF {
+			if errors.Is(err, audiocodec.ErrAgain) || err == io.EOF {
 				return nil
 			}
 			if err != nil {
@@ -135,8 +137,8 @@ func decodeAudio(args []string) error {
 		}
 		packets++
 		for {
-			err := dec.Send(ctx, p)
-			if errors.Is(err, hwmediacodec.ErrAgain) {
+			err := dec.Send(ctx, audiocodec.Packet(p))
+			if errors.Is(err, audiocodec.ErrAgain) {
 				if err := drain(); err != nil {
 					return err
 				}
@@ -181,31 +183,31 @@ func encodeAudio(args []string) error {
 	if fs.NArg() != 1 || *out == "" {
 		return errors.New("encode-audio needs -o and exactly one input file of raw 16-bit samples")
 	}
-	c := hwmediacodec.AAC
+	c := mediaformat.AAC
 	switch strings.ToLower(*codecName) {
 	case "aac":
 	case "opus":
-		c = hwmediacodec.Opus
+		c = mediaformat.Opus
 	default:
 		return fmt.Errorf("unknown audio codec %q (aac or opus)", *codecName)
 	}
-	var opts []hwmediacodec.AudioEncoderOption
+	var opts []audiocodec.EncoderOption
 	if *bitrate != "" {
 		b, err := parseBitrate(*bitrate)
 		if err != nil {
 			return err
 		}
-		opts = append(opts, hwmediacodec.WithBitrate(b))
+		opts = append(opts, audiocodec.WithBitrate(b))
 	}
 	if *cbr {
-		opts = append(opts, hwmediacodec.WithRateControl(hwmediacodec.CBR))
+		opts = append(opts, audiocodec.WithRateControl(audiocodec.CBR))
 	}
 	pcm, err := os.ReadFile(fs.Arg(0))
 	if err != nil {
 		return err
 	}
 	ctx := context.Background()
-	enc, err := hwmediacodec.NewAudioEncoder(ctx, c, *rate, *channels, opts...)
+	enc, err := audiocodec.NewEncoder(ctx, c, *rate, *channels, opts...)
 	if err != nil {
 		return err
 	}
@@ -219,7 +221,7 @@ func encodeAudio(args []string) error {
 		if err != nil {
 			return err
 		}
-		w, err := adts.NewWriter(f, format)
+		w, err := adts.NewWriter(f, mediaformat.AudioFormat(format))
 		if err != nil {
 			f.Close()
 			return err
@@ -230,7 +232,7 @@ func encodeAudio(args []string) error {
 		if err != nil {
 			return err
 		}
-		aw, err := m.AddAudioTrack(format, uint32(*rate))
+		aw, err := m.AddAudioTrack(mediaformat.AudioFormat(format), uint32(*rate))
 		if err != nil {
 			m.Close()
 			return err
@@ -241,7 +243,7 @@ func encodeAudio(args []string) error {
 		if err != nil {
 			return err
 		}
-		aw, err := m.AddAudioTrack(format, uint32(*rate))
+		aw, err := m.AddAudioTrack(mediaformat.AudioFormat(format), uint32(*rate))
 		if err != nil {
 			m.Close()
 			return err
@@ -252,7 +254,7 @@ func encodeAudio(args []string) error {
 	drain := func() error {
 		for {
 			p, err := enc.Receive(ctx)
-			if errors.Is(err, hwmediacodec.ErrAgain) || err == io.EOF {
+			if errors.Is(err, audiocodec.ErrAgain) || err == io.EOF {
 				return nil
 			}
 			if err != nil {
@@ -260,7 +262,7 @@ func encodeAudio(args []string) error {
 			}
 			packets++
 			bytes += len(p.Data)
-			if err := sink.WritePacket(p); err != nil {
+			if err := sink.WritePacket(mediaformat.Packet(p)); err != nil {
 				return err
 			}
 		}
@@ -271,9 +273,9 @@ func encodeAudio(args []string) error {
 	var pts int64
 	for at := 0; at < len(pcm); {
 		end := min(at+piece*unit, len(pcm))
-		f := &hwmediacodec.AudioFrame{SampleRate: *rate, Channels: *channels, Format: hwmediacodec.S16, Data: pcm[at:end], PTS: pts}
+		f := &audiocodec.Frame{SampleRate: *rate, Channels: *channels, Format: audiocodec.S16, Data: pcm[at:end], PTS: pts}
 		err := enc.Send(ctx, f)
-		if errors.Is(err, hwmediacodec.ErrAgain) {
+		if errors.Is(err, audiocodec.ErrAgain) {
 			if err := drain(); err != nil {
 				return err
 			}

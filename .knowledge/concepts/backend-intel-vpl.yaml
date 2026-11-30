@@ -258,7 +258,7 @@ verification:
     - path: internal/vpl/session.go
       input_hash: d6e50f0014462b0169fc9488279f7f4dbf36de88a2c87ff10fe6a2cb9868bb9e
     - path: internal/vpl/backend.go
-      input_hash: de67b544e321023c8f06ac636e16bafaec20dd08cf531e019d21261d641bc7ed
+      input_hash: 0f1842b97560401b68f9e37abb1651124cc3d8b1ce892e8bb24c4560d761f2b7
   hardware-encode:
     state: not_run
     method: integration
@@ -272,11 +272,11 @@ verification:
       note: Needs an Intel GPU with libvpl2, a GPU runtime, the iHD driver and ffmpeg; not yet run.
     basis:
     - path: internal/vpl/encoder.go
-      input_hash: ccb6b24a920c4d248f82b35e848f0f2d5b87af9b3e7c73e194a2436917d3b2af
+      input_hash: 497984afbef9bc595ba39ffefe6a1345d95db72a09c598c0f60618b38bc9e0dd
     - path: internal/vpl/encparam.go
       input_hash: f569cb7a7bc117241ddb9a12e43cf81486934207c9b14799a1ba7977cd2c89b3
     - path: internal/vpl/backend.go
-      input_hash: de67b544e321023c8f06ac636e16bafaec20dd08cf531e019d21261d641bc7ed
+      input_hash: 0f1842b97560401b68f9e37abb1651124cc3d8b1ce892e8bb24c4560d761f2b7
   vpl-layout-test:
     state: passed
     method: unit
@@ -321,13 +321,13 @@ verification:
     - path: internal/vpl/session.go
       input_hash: d6e50f0014462b0169fc9488279f7f4dbf36de88a2c87ff10fe6a2cb9868bb9e
     - path: internal/vpl/backend.go
-      input_hash: de67b544e321023c8f06ac636e16bafaec20dd08cf531e019d21261d641bc7ed
+      input_hash: 0f1842b97560401b68f9e37abb1651124cc3d8b1ce892e8bb24c4560d761f2b7
     - path: internal/vpl/backend_linux_test.go
       input_hash: d2655bf320771c414545f58d46aa5c952f3289a0c52358d5bfdc2894cdfd2f6e
     - path: backends_linux.go
-      input_hash: b106da06592f5f0280171dc91929743d479457839de6a9edf4eab2349bbcd385
+      input_hash: 8ee51933dfbc3b3444a766e906229d5dd1798d43f1b811328bfe48d4f79e0730
     - path: probe_test.go
-      input_hash: e8a4ee6a869e29eb4afc2b0f7d6544dcc0c6f684c31d144353bfa5d109592176
+      input_hash: 97eba95a7c75ab44f16cee131f76ae75af2042599c6d537e3dafa679d8bef757
   vpl-host-unit-tests:
     state: passed
     method: unit
@@ -348,13 +348,13 @@ verification:
     - path: internal/vpl/pixels.go
       input_hash: 2608790206cbeae5fb7f099df41646ae2e1b10c597f9687864f121f6d7f4dd84
     - path: internal/vpl/paramsets.go
-      input_hash: 30de04f52b14b8e5d122572a85661a554384a15b88dbb6337feaed4bb6e41261
+      input_hash: f1756aac84fd2c21c69b5a19fd3160ae7ee549b6abec48917e43bba4fe986f3b
     - path: internal/vpl/vpl_test.go
-      input_hash: 30d05e3857414ef5eabf7126b020d8a9a4d1951c2f8aadff0bdddd42af1fe5f6
+      input_hash: 554ae3f7864aa47df984359e44514093a5ef9b7a3e663696a978d4a43c49ec5d
     - path: backends_test.go
       input_hash: a7f05f083a75b16213466291210ab3c6a6837e540e0cd66d2ee332aea2a41e0d
     - path: hwmediacodec.go
-      input_hash: caf9a656ec615acdd0f367f7f6753f9e741af29e6f47b697070aceb99f7b0cc4
+      input_hash: eee641c7646515e7780b8d7940f727dd8ffcc69ec684edca0e554e72e9355d1b
   vpl-hardware-decode:
     state: not_run
     method: integration
@@ -382,13 +382,13 @@ verification:
     - path: internal/vpl/session.go
       input_hash: d6e50f0014462b0169fc9488279f7f4dbf36de88a2c87ff10fe6a2cb9868bb9e
     - path: internal/vpl/backend.go
-      input_hash: de67b544e321023c8f06ac636e16bafaec20dd08cf531e019d21261d641bc7ed
+      input_hash: 0f1842b97560401b68f9e37abb1651124cc3d8b1ce892e8bb24c4560d761f2b7
     - path: internal/vpl/pixels.go
       input_hash: 2608790206cbeae5fb7f099df41646ae2e1b10c597f9687864f121f6d7f4dd84
     - path: internal/vpl/paramsets.go
-      input_hash: 30de04f52b14b8e5d122572a85661a554384a15b88dbb6337feaed4bb6e41261
+      input_hash: f1756aac84fd2c21c69b5a19fd3160ae7ee549b6abec48917e43bba4fe986f3b
     - path: decode_test.go
-      input_hash: ac98b671444f28cafc813e9a029d0af4752c3ad40d69937e2ab9179da3d7da5f
+      input_hash: d8b7629751493bd6d1c58280a67176ce8b4b237535b5e2d86915974015fccfef
   vpl-hardware-encode:
     state: not_run
     method: integration
@@ -410,15 +410,15 @@ verification:
         flag although the stream is in display order; the CBR/VBR thresholds came from VideoToolbox.'
     basis:
     - path: internal/vpl/encoder.go
-      input_hash: ccb6b24a920c4d248f82b35e848f0f2d5b87af9b3e7c73e194a2436917d3b2af
+      input_hash: 497984afbef9bc595ba39ffefe6a1345d95db72a09c598c0f60618b38bc9e0dd
     - path: internal/vpl/encparam.go
       input_hash: f569cb7a7bc117241ddb9a12e43cf81486934207c9b14799a1ba7977cd2c89b3
     - path: internal/vpl/session.go
       input_hash: d6e50f0014462b0169fc9488279f7f4dbf36de88a2c87ff10fe6a2cb9868bb9e
     - path: internal/vpl/backend.go
-      input_hash: de67b544e321023c8f06ac636e16bafaec20dd08cf531e019d21261d641bc7ed
+      input_hash: 0f1842b97560401b68f9e37abb1651124cc3d8b1ce892e8bb24c4560d761f2b7
     - path: encode_test.go
-      input_hash: 7cce17fc8a1cf8ebb768ac8e8e29467dfe2bd07b1f54c6df91bd8821ac6ca460
+      input_hash: 01f571c9d6eb114aa3c31b3b947f45095157f8ea0aff4a3e1d3599cf412c59c5
   vpl-cross-build-check:
     state: passed
     method: static
@@ -436,7 +436,7 @@ verification:
     - path: scripts/crossbuild.sh
       input_hash: 17e3eb8367799e71b70486751fde77b39e9f8358f3a3bec6a321cffd4d36c14e
     - path: backends_linux.go
-      input_hash: b106da06592f5f0280171dc91929743d479457839de6a9edf4eab2349bbcd385
+      input_hash: 8ee51933dfbc3b3444a766e906229d5dd1798d43f1b811328bfe48d4f79e0730
   vpl-host-suite:
     state: passed
     method: integration
@@ -451,11 +451,11 @@ verification:
       path: probe_test.go
     basis:
     - path: probe_test.go
-      input_hash: e8a4ee6a869e29eb4afc2b0f7d6544dcc0c6f684c31d144353bfa5d109592176
+      input_hash: 97eba95a7c75ab44f16cee131f76ae75af2042599c6d537e3dafa679d8bef757
     - path: decode_test.go
-      input_hash: ac98b671444f28cafc813e9a029d0af4752c3ad40d69937e2ab9179da3d7da5f
+      input_hash: d8b7629751493bd6d1c58280a67176ce8b4b237535b5e2d86915974015fccfef
     - path: hwmediacodec.go
-      input_hash: caf9a656ec615acdd0f367f7f6753f9e741af29e6f47b697070aceb99f7b0cc4
+      input_hash: eee641c7646515e7780b8d7940f727dd8ffcc69ec684edca0e554e72e9355d1b
 open_questions:
   av1lw-vpl-hidden-frames:
     text: The VPL decoder is assumed to return MFX_ERR_MORE_DATA after a hidden frame with the rest of

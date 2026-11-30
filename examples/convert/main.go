@@ -5,7 +5,7 @@
 //	go run ./convert -codec hevc -bitrate 6M input.mp4 output.mp4
 //	go run ./convert -codec h264 -quality 0.7 -bframes input.mp4 output.mp4
 //
-// The container work is done by the mediacontainer/mp4 package; the
+// The container work is done by the mediaformat/mp4 package; the
 // codec work is the decoder/encoder loop below, which is the whole point of
 // the sample. Timestamps are carried through unchanged: the decoder is told
 // to use the track's time scale, so frame PTS values are the MP4 sample
@@ -25,7 +25,7 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 )
 
 type options struct {
@@ -91,7 +91,7 @@ func parseCodec(s string) (hwmediacodec.Codec, error) {
 	case "hevc", "h265":
 		return hwmediacodec.HEVC, nil
 	}
-	return 0, fmt.Errorf("unknown codec %q", s)
+	return "", fmt.Errorf("unknown codec %q", s)
 }
 
 func parseBitrate(s string) (int, error) {

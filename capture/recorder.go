@@ -54,7 +54,7 @@ type Options struct {
 }
 
 func (o *Options) defaults() {
-	if o.Codec == 0 {
+	if o.Codec == "" {
 		o.Codec = hwmediacodec.H264
 	}
 	if o.FPS <= 0 {

@@ -8,9 +8,9 @@ import (
 	"sort"
 	"unsafe"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/videotoolbox/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // paramSetStore keeps the latest VPS/SPS/PPS NAL units by id so that a

@@ -3,8 +3,8 @@ package mediafoundation
 import (
 	"sort"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // paramSets remembers the latest VPS/SPS/PPS NAL units by id. After a flush

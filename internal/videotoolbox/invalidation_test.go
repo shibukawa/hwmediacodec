@@ -13,10 +13,10 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
 	"github.com/shibukawa/hwmediacodec/internal/videotoolbox/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // requireHardware skips the test unless this backend reports a hardware

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/mediaformat"
 )
 
 // Status is the outcome of one check.
@@ -148,7 +149,7 @@ func (r *Report) gpus() []string {
 	var out []string
 	seen := map[string]bool{}
 	for _, c := range r.caps {
-		if c.Codec.IsAudio() || c.Device == "" {
+		if mediaformat.IsAudio(c.Codec) || c.Device == "" {
 			continue
 		}
 		d := c.Device
@@ -240,7 +241,7 @@ func (r *Report) backendNames() []string {
 	var names []string
 	seen := map[string]bool{}
 	for _, c := range r.caps {
-		if !c.Codec.IsAudio() && !seen[c.Backend] {
+		if !mediaformat.IsAudio(c.Codec) && !seen[c.Backend] {
 			seen[c.Backend] = true
 			names = append(names, c.Backend)
 		}

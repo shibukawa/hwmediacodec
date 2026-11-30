@@ -1,8 +1,11 @@
 id: component:mediacontainer
 type: component
-title: 'Containers: mediacontainer/mp4 (demuxer, muxer, fMP4 segmenter, audio tracks), mediacontainer/webm
+title: 'Containers (module mediaformat since 2026-11-30, formerly mediacontainer/*): mediacontainer/mp4 (demuxer, muxer, fMP4 segmenter, audio tracks), mediacontainer/webm
   (AV1 + Opus) and mediacontainer/ivf'
-summary: 'mediacontainer/mp4 reads and writes MP4/MOV around the codec API on top of mp4ff: Annex-B access
+summary: 'Since 2026-11-30 (decision:module-split) these packages are mediaformat/mp4, mediaformat/webm
+  and mediaformat/ivf in the dependency-free module github.com/shibukawa/hwmediacodec/mediaformat, together
+  with adts, annexb, aac, opus and the new ogg; mp4 no longer uses mp4ff. The text below keeps the old
+  paths. mediacontainer/mp4 reads and writes MP4/MOV around the codec API on top of mp4ff: Annex-B access
   units with parameter sets in front of keyframes out of avc1/hvc1/av01 tracks, a progressive muxer fed
   with encoder packets (DTS shift and edit list for B-frames, parameter sets into the sample entry), passthrough
   tracks, AAC and Opus audio tracks with the encoder delay in the edit list, PacketSource/AudioPacketSource
@@ -13,6 +16,10 @@ summary: 'mediacontainer/mp4 reads and writes MP4/MOV around the codec API on to
 lifecycle: active
 authority: authored
 aliases:
+- mediaformat
+- mediaformat module
+- Ogg
+- ogg
 - mp4 package
 - mediacontainer
 - MP4 demuxer
@@ -24,6 +31,9 @@ aliases:
 - Matroska
 - コンテナ
 constraints:
+- 'Superseded on 2026-11-30 by decision:module-split: the mp4ff dependency of mp4 (constraints below)
+  is gone; mediaformat/mp4 parses and writes the boxes itself (box.go, boxwrite.go, config.go for avcC/hvcC
+  and SPS sizes).'
 - 'The earlier "two dependencies" wording (purego and golang.org/x/sys only) was a description in the
   READMEs, not a requirement of the author: asked on 2026-10-10, the author said a dependency on mp4ff
   is fine. Ebitengine and pion still stay out of the core module (ebitenvideo and examples are separate
@@ -203,23 +213,23 @@ verification:
     test: go test ./mediacontainer/webm/ (TestDemuxMatchesFFprobe, TestDemuxTruncated, TestSeek, TestRemux,
       TestFromIVF, TestWriterErrors, TestLacing, TestHostileFiles, TestMaxFrames, FuzzDemuxer 60 s)
     evidence:
-      path: mediacontainer/webm/webm_test.go
+      path: mediaformat/webm/webm_test.go
       locator: TestRemux
       note: 2026-10-16, Apple M3, macOS 27, ffmpeg with SVT-AV1 4.2.0 and libopus; no hardware needed;
         the fuzzer ran 6 million inputs without a failure
     basis:
-    - path: mediacontainer/webm/ebml.go
+    - path: mediaformat/webm/ebml.go
       input_hash: 752658f01f5105f4282b75a854dbde3516c17bbe3deda20d278fbc128648c208
-    - path: mediacontainer/webm/demux.go
-      input_hash: 5ba02e3d59449890023c33bcf64d2282c53db4e6169691d55d620ce0f29ab146
-    - path: mediacontainer/webm/packetsource.go
-      input_hash: 7b47a602baa7027720a52dba85969594555ae86a013b6907eedb6fdb8224bfb0
-    - path: mediacontainer/webm/mux.go
-      input_hash: 335ceee9fedd3d4297bfd7a1f46f051b1baa8bee54602f54aee8fd72e394a894
-    - path: mediacontainer/webm/webm_test.go
-      input_hash: 0cecf63c0a0388a6686f915def67345bbc8fa3d2d85ae401bd23903ebcfab971
-    - path: mediacontainer/webm/safety_test.go
-      input_hash: 204a43b63b3de22f4b603fd9e4084f5db606de29e5a8cee85a6f3f2f590eba3e
+    - path: mediaformat/webm/demux.go
+      input_hash: cc9e5b8c33f1ec5c103737c841bf43c23e2dada34a0ab903190c4181c8ac7d99
+    - path: mediaformat/webm/packetsource.go
+      input_hash: 65d3788624625cb2e8b7c7ebbd1ff778c08ea6fb27b948f729b089e4abb838fc
+    - path: mediaformat/webm/mux.go
+      input_hash: 0597e289a4183b135c60e1f8b4177eca86b46a9660e5bc915c18f3da63076680
+    - path: mediaformat/webm/webm_test.go
+      input_hash: 4111a8c9e46b508b32ac339613a5cfda19c92a13a75a2d50dee2e20b07e966fa
+    - path: mediaformat/webm/safety_test.go
+      input_hash: 3b6656bc1693035e6658231265a1c00bae7d02f3f4d8b623f5ea1bc8451525d6
   webm-codec-tests:
     state: passed
     method: integration
@@ -237,11 +247,11 @@ verification:
         or in the browser.
     basis:
     - path: webm_test.go
-      input_hash: 601afaf55b4a6d44fc90b8492e99d356af03e931c88d073bec83a61a5a386e7d
-    - path: mediacontainer/webm/demux.go
-      input_hash: 5ba02e3d59449890023c33bcf64d2282c53db4e6169691d55d620ce0f29ab146
-    - path: mediacontainer/webm/mux.go
-      input_hash: 335ceee9fedd3d4297bfd7a1f46f051b1baa8bee54602f54aee8fd72e394a894
+      input_hash: acf569dad674821bef5777959427462a890e75446663bbe0fb0f058192276899
+    - path: mediaformat/webm/demux.go
+      input_hash: cc9e5b8c33f1ec5c103737c841bf43c23e2dada34a0ab903190c4181c8ac7d99
+    - path: mediaformat/webm/mux.go
+      input_hash: 0597e289a4183b135c60e1f8b4177eca86b46a9660e5bc915c18f3da63076680
   av1mac-ivf-unit-test:
     state: passed
     method: unit
@@ -252,15 +262,15 @@ verification:
       gpu: apple-silicon
     test: TestRoundTripSeekable, TestRoundTripStream, TestEmptyFile, TestErrors, TestFFmpegInterop
     evidence:
-      path: mediacontainer/ivf/ivf_test.go
+      path: mediaformat/ivf/ivf_test.go
       locator: TestFFmpegInterop
       note: 2026-10-09; the copy of ffmpeg's IVF is byte-identical and ffprobe reads it as 96x64, 1/30,
         12 packets
     basis:
-    - path: mediacontainer/ivf/ivf.go
+    - path: mediaformat/ivf/ivf.go
       input_hash: d36202342917da0d13a7115bfd60a350fc4401dbd2c62424a41cc72078ec71c7
-    - path: mediacontainer/ivf/ivf_test.go
-      input_hash: 1fec34a3681e50b65e92c37574074ff86627e40a051aa8fc3c966a5204f7adc4
+    - path: mediaformat/ivf/ivf_test.go
+      input_hash: 647b158f99f24a7926958c0d2442ee98b818b43c1e6803e38f8dff541e6fa2ac
   mp4-mp4-tests:
     state: passed
     method: integration
@@ -271,36 +281,36 @@ verification:
       gpu: apple-silicon
     test: go test ./mediacontainer/... ./capture/
     evidence:
-      path: mediacontainer/mp4/mp4_test.go
+      path: mediaformat/mp4/mp4_test.go
       locator: TestDemuxMatchesFFprobe
       note: Apple M3, macOS 27, ffmpeg; run 2026-10-10
     basis:
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
-    - path: mediacontainer/mp4/mux.go
-      input_hash: 2eae78e644840a1975ce066a51861a1643bd6d985aac80626153b2b75130cc44
-    - path: mediacontainer/mp4/sample.go
-      input_hash: b6db0e61380533cbbbd30aa3dd957180a6abb33d7c4c0d5bf3567a81140f5156
-    - path: mediacontainer/mp4/segmenter.go
-      input_hash: 62814194e3d22e9ebf0771a97e1a458f66cbc5b8c7286a42639aeeef9495be6a
-    - path: mediacontainer/mp4/packetsource.go
-      input_hash: 64a0784aede49a067477d2c6e1dcdcd6e1d5c782cd1239ca12a32605d3af242f
-    - path: mediacontainer/mp4/stream.go
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
+    - path: mediaformat/mp4/mux.go
+      input_hash: 13cbb77d7e28366f3d43003196923418594d816ace7d8b741244b29848fcb6b9
+    - path: mediaformat/mp4/sample.go
+      input_hash: a86dd1e8b9e8d11f741b7e0c3db69d06a1bc4e8ad1d23476d48542f8684671ca
+    - path: mediaformat/mp4/segmenter.go
+      input_hash: 6dbe5cbbc10bc850f07216a6f0d13e9e198370cd1fbee33073ed1b40406aa605
+    - path: mediaformat/mp4/packetsource.go
+      input_hash: 7984dd282b18ed5cea22bc68a7fd906032a689ae659db8d704cecde4ae583f43
+    - path: mediaformat/mp4/stream.go
       input_hash: 276b23b71e207beba68b88da155265869a87d0dcedbeba9b803ffd72ac216099
-    - path: mediacontainer/mp4/videofile.go
-      input_hash: ee6fdd1d8ee49fd15ee36e920a7d0e32e34e326adbd002a9e22c9720ae6abaad
-    - path: mediacontainer/mp4/mp4_test.go
-      input_hash: 40c6f2415eae5df8d610d88781080770ab804b7994ad9bc656840451fe45da2d
-    - path: mediacontainer/mp4/segmenter_test.go
-      input_hash: acd7a44136bd3ff7257219f1b872544f8dbb8b23b6fef8c026d4ae76819b04f4
-    - path: mediacontainer/mp4/packetsource_test.go
-      input_hash: b2ab0e7e4b79301a46a879a20d4f9da0709daa39a0bd2bd8a31420393efcde13
-    - path: mediacontainer/mp4/stream_test.go
-      input_hash: 462cf73e816f88864da210d31f46654af9f4ebf2ac63ca69f61fd6b12159b35d
-    - path: mediacontainer/mp4/videofile_test.go
-      input_hash: 4672c0960136d0beb5c7869693eb0aedf1948d5cdea675effaf9ff35ab16afba
+    - path: mediaformat/mp4/videofile.go
+      input_hash: 5b7a77c7a4326ace72f09c9e350f82ed5092646c54179db1808415ef9dd18031
+    - path: mediaformat/mp4/mp4_test.go
+      input_hash: 47ef19e0c58cf237023ba77c8ab04f9c20de749931771f0bc38665c95e11b557
+    - path: mediaformat/mp4/segmenter_test.go
+      input_hash: dda1a1da09562782a84983735049866d8c3b566be76e9dc27228673016d08858
+    - path: mediaformat/mp4/packetsource_test.go
+      input_hash: e3068a1cc9047e38125ec712948b758592c923c5f1029c2b3ca18907b5ada1b3
+    - path: mediaformat/mp4/stream_test.go
+      input_hash: 7193ea105e093cd5a7c11e59aa04f7e3ed7b6fee81216cffe159a9cf7c1e9064
+    - path: internal/containertest/mp4_videofile_test.go
+      input_hash: 28a98bfb9ec208e7a6b592fd9aff3d9dbea6cbc8f87b208b83c150c281e6d1ad
     - path: internal/mediatest/ffmpeg.go
-      input_hash: 6c547bf283cc5844cc7ad7cd6dbc0d5ad0f134bd5c84c671c79be5c1e494ae2f
+      input_hash: f9da784b696f9372386bf7cf0b0e14b72556a9c8b75c9a27388d410a73c0e11c
   mp4-build-check:
     state: passed
     method: manual
@@ -317,7 +327,7 @@ verification:
       note: 2026-10-10 - go.mod requires mp4ff v0.59.0, purego v0.11.1, x/sys v0.48.0
     basis:
     - path: go.mod
-      input_hash: 153196c513f12075f106d2d0aa17dd4283b15893bcaec5a3cedddca12ac43b62
+      input_hash: bdbe13e8bf712de4db460dcfe01d5c6adcac72ef2581c37f947ce22332bd877b
     - path: go.sum
       input_hash: 5077878216cdac94a8e763a5d1356735917af0ae270d24e3c6364b5073867a2e
   mp4-examples-tests:
@@ -347,17 +357,17 @@ verification:
       gpu: apple-silicon
     test: TestDemuxMatchesFFprobe
     evidence:
-      path: mediacontainer/mp4/mp4_test.go
+      path: mediaformat/mp4/mp4_test.go
       locator: TestDemuxMatchesFFprobe
       note: no hardware needed; ffmpeg 9.0.1 generated the inputs (libx264 bf=2 with AAC, libx265 bf=2
         hvc1, libx265 hev1); run 2026-10-09 with go test ./container/
     basis:
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
-    - path: mediacontainer/mp4/mp4_test.go
-      input_hash: 40c6f2415eae5df8d610d88781080770ab804b7994ad9bc656840451fe45da2d
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
+    - path: mediaformat/mp4/mp4_test.go
+      input_hash: 47ef19e0c58cf237023ba77c8ab04f9c20de749931771f0bc38665c95e11b557
     - path: internal/mediatest/ffmpeg.go
-      input_hash: 6c547bf283cc5844cc7ad7cd6dbc0d5ad0f134bd5c84c671c79be5c1e494ae2f
+      input_hash: f9da784b696f9372386bf7cf0b0e14b72556a9c8b75c9a27388d410a73c0e11c
   exmp4-container-mux-test:
     state: passed
     method: integration
@@ -368,18 +378,18 @@ verification:
       gpu: apple-silicon
     test: TestMuxRoundTrip
     evidence:
-      path: mediacontainer/mp4/mp4_test.go
+      path: mediaformat/mp4/mp4_test.go
       locator: TestMuxRoundTrip
       note: no hardware needed; H.264 bf=2 with audio, H.264 bf=0, HEVC bf=2 with audio; run 2026-10-09
     basis:
-    - path: mediacontainer/mp4/mux.go
-      input_hash: 2eae78e644840a1975ce066a51861a1643bd6d985aac80626153b2b75130cc44
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
-    - path: mediacontainer/mp4/mp4_test.go
-      input_hash: 40c6f2415eae5df8d610d88781080770ab804b7994ad9bc656840451fe45da2d
+    - path: mediaformat/mp4/mux.go
+      input_hash: 13cbb77d7e28366f3d43003196923418594d816ace7d8b741244b29848fcb6b9
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
+    - path: mediaformat/mp4/mp4_test.go
+      input_hash: 47ef19e0c58cf237023ba77c8ab04f9c20de749931771f0bc38665c95e11b557
     - path: internal/mediatest/ffmpeg.go
-      input_hash: 6c547bf283cc5844cc7ad7cd6dbc0d5ad0f134bd5c84c671c79be5c1e494ae2f
+      input_hash: f9da784b696f9372386bf7cf0b0e14b72556a9c8b75c9a27388d410a73c0e11c
   exscreen-segmenter-test:
     state: passed
     method: integration
@@ -390,16 +400,16 @@ verification:
       gpu: apple-silicon
     test: TestSegmenter (h264, hevc), TestSegmenterShortTarget
     evidence:
-      path: mediacontainer/mp4/segmenter_test.go
+      path: mediaformat/mp4/segmenter_test.go
       locator: TestSegmenter
       note: no hardware - packets come from demuxing ffmpeg-made files; run 2026-10-09
     basis:
-    - path: mediacontainer/mp4/segmenter.go
-      input_hash: 62814194e3d22e9ebf0771a97e1a458f66cbc5b8c7286a42639aeeef9495be6a
-    - path: mediacontainer/mp4/sample.go
-      input_hash: b6db0e61380533cbbbd30aa3dd957180a6abb33d7c4c0d5bf3567a81140f5156
-    - path: mediacontainer/mp4/segmenter_test.go
-      input_hash: acd7a44136bd3ff7257219f1b872544f8dbb8b23b6fef8c026d4ae76819b04f4
+    - path: mediaformat/mp4/segmenter.go
+      input_hash: 6dbe5cbbc10bc850f07216a6f0d13e9e198370cd1fbee33073ed1b40406aa605
+    - path: mediaformat/mp4/sample.go
+      input_hash: a86dd1e8b9e8d11f741b7e0c3db69d06a1bc4e8ad1d23476d48542f8684671ca
+    - path: mediaformat/mp4/segmenter_test.go
+      input_hash: dda1a1da09562782a84983735049866d8c3b566be76e9dc27228673016d08858
   extex-stream-test:
     state: passed
     method: integration
@@ -410,14 +420,14 @@ verification:
       gpu: apple-silicon
     test: TestElementaryStream
     evidence:
-      path: mediacontainer/mp4/stream_test.go
+      path: mediaformat/mp4/stream_test.go
       locator: TestElementaryStream
       note: ffmpeg-made H.264 bf=2 file; run 2026-10-09
     basis:
-    - path: mediacontainer/mp4/stream.go
+    - path: mediaformat/mp4/stream.go
       input_hash: 276b23b71e207beba68b88da155265869a87d0dcedbeba9b803ffd72ac216099
-    - path: mediacontainer/mp4/stream_test.go
-      input_hash: 462cf73e816f88864da210d31f46654af9f4ebf2ac63ca69f61fd6b12159b35d
+    - path: mediaformat/mp4/stream_test.go
+      input_hash: 7193ea105e093cd5a7c11e59aa04f7e3ed7b6fee81216cffe159a9cf7c1e9064
 open_questions:
   webm-ogg-container:
     text: Should Opus also be written to and read from Ogg (.opus/.ogg files), the container the author

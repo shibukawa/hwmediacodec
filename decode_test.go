@@ -14,9 +14,9 @@ import (
 	"testing"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/ivf"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
+	"github.com/shibukawa/hwmediacodec/mediaformat/ivf"
 )
 
 // requireHardware skips the test unless Probe reports a hardware engine for
@@ -337,7 +337,7 @@ func TestDecodeRGBA(t *testing.T) {
 		stream := testutil.ReadFile(t, s.Path)
 		decoded := map[hwmediacodec.PixelFormat][]decodedFrame{}
 		for _, f := range []hwmediacodec.PixelFormat{hwmediacodec.RGBA, hwmediacodec.BGRA} {
-			t.Run(c.String()+"-"+f.String(), func(t *testing.T) {
+			t.Run(c+"-"+f.String(), func(t *testing.T) {
 				want := testutil.ReferenceFrames(t, s.Path, c, f, s.Width, s.Height)
 				dec := newDecoderOrSkip(t, c, hwmediacodec.WithOutputFormat(f))
 				defer dec.Close()
@@ -390,7 +390,7 @@ func sortChecksums(s [][32]byte) {
 // the middle and the decoder has to start a new session.
 func TestDecodeParameterSetChange(t *testing.T) {
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC, hwmediacodec.AV1} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			requireHardwareDecode(t, c)
 			s1 := testutil.GenerateStream(t, c, 320, 240, 30)
 			s2 := testutil.GenerateStream(t, c, 160, 120, 30)
@@ -423,7 +423,7 @@ func TestDecodeParameterSetChange(t *testing.T) {
 
 func TestFlushResumesAtKeyframe(t *testing.T) {
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC, hwmediacodec.AV1} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			requireHardwareDecode(t, c)
 			s := testutil.GenerateStream(t, c, 160, 120, 20)
 			aus := splitStream(t, c, testutil.ReadFile(t, s.Path))

@@ -9,6 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/audio"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
 	"github.com/shibukawa/hwmediacodec/playback"
 )
 
@@ -92,7 +93,7 @@ func NewPlayerFromSource(src hwmediacodec.PacketReader, opts ...Option) (*Player
 func rgba(opts []Option) []Option {
 	return append(opts[:len(opts):len(opts)],
 		playback.WithOutputFormat(hwmediacodec.RGBA),
-		playback.WithAudioFormat(hwmediacodec.F32),
+		playback.WithAudioFormat(audiocodec.F32),
 		playback.WithAudioChannels(2))
 }
 

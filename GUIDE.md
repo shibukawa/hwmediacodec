@@ -160,11 +160,17 @@ Alpha is 255 on output and ignored on input.
   again when such a unit does not carry one. AV1 encoders produce temporal
   units without temporal delimiters, each key frame preceded by the
   sequence header (the form IVF, MP4 and WebM files store).
-- The codec API does not parse containers; `mediacontainer/mp4` reads and
-  writes MP4 files around it (see [MP4 files](#mp4-files)) and
-  `mediacontainer/webm` WebM files with AV1 and Opus (see
-  [WebM files](#webm-files)). Other Matroska codecs and TS are not
-  covered, and AVCC/HVCC output is not offered by the encoders themselves.
+- The codec API does not parse containers. The module
+  `github.com/shibukawa/hwmediacodec/mediaformat` does, in pure Go and
+  without a dependency: `mediaformat/mp4` reads and writes MP4 files (see
+  [MP4 files](#mp4-files)), `mediaformat/webm` WebM files with AV1 and
+  Opus (see [WebM files](#webm-files)), `mediaformat/ogg` Ogg Opus,
+  `mediaformat/ivf` and `mediaformat/adts` the raw formats and
+  `mediaformat/annexb` Annex-B byte streams. `Packet`, `Codec` and the
+  packet interfaces of this package are `mediaformat`'s, so a demuxed
+  track goes into a decoder as it is. Other Matroska codecs and TS are
+  not covered, and AVCC/HVCC output is not offered by the encoders
+  themselves.
 
 ## Readers, writers and pipelines
 
@@ -211,53 +217,60 @@ err = out.Flush(ctx)                                          // the frames the 
 
 ## Audio
 
-`NewAudioDecoder` and `NewAudioEncoder` are the audio counterparts of the
-video constructors, with the same Send/Receive/Flush loop. Packets are the
-same `Packet` type; samples travel in an `AudioFrame`, which is plain Go
-memory (interleaved 16-bit or float samples in `Data`) and needs no
-`Release`. The codecs are the ones the operating system or the browser
-ships, which run in software everywhere (`Probe` lists them with
-`Hardware` false); what each platform has is in its report.
+The module `github.com/shibukawa/hwmediacodec/audiocodec` decodes and
+encodes AAC and Opus; it does not depend on this module or on
+`mediaformat`, only on purego and `golang.org/x/sys`. `NewDecoder` and
+`NewEncoder` have the Send/Receive/Flush loop of the video constructors.
+Samples travel in a `Frame`, which is plain Go memory (interleaved 16-bit
+or float samples in `Data`) and needs no `Release`. The codecs are the
+ones the operating system or the browser ships, which run in software
+everywhere (`audiocodec.Probe` lists them); what each platform has is in
+its report.
+
+`audiocodec.Packet` and `audiocodec.Format` have the fields of
+`mediaformat.Packet` and `mediaformat.AudioFormat`, so a plain conversion
+carries them between a container and a codec:
 
 ```go
 // Decode the audio track of a file.
 d, _ := mp4.Open("movie.mp4")
 a := d.Audio()                                  // AAC or Opus; nil when there is none
-dec, _ := hwmediacodec.NewAudioDecoder(ctx, a.Format())
+dec, _ := audiocodec.NewDecoder(ctx, audiocodec.Format(a.Format()))
 src := a.PacketSource()
 for {
 	p, err := src.ReadPacket()
 	if err == io.EOF { break }
-	dec.Send(ctx, p)
+	dec.Send(ctx, audiocodec.Packet(p))
 	f, _ := dec.Receive(ctx)                    // one frame per packet
 	play(f.Int16s(), f.SampleRate, f.Channels)  // interleaved samples
 }
 
 // Encode PCM and write it next to a video track.
-enc, _ := hwmediacodec.NewAudioEncoder(ctx, hwmediacodec.AAC, 48000, 2,
-	hwmediacodec.WithBitrate(128_000))
+enc, _ := audiocodec.NewEncoder(ctx, audiocodec.AAC, 48000, 2,
+	audiocodec.WithBitrate(128_000))
 m, _ := mp4.Create("out.mp4")
-aw, _ := m.AddAudioTrack(enc.Format(), 48000)   // time scale: the sample rate
-enc.Send(ctx, hwmediacodec.S16Frame(samples, 48000, 2, 0))
+aw, _ := m.AddAudioTrack(mediaformat.AudioFormat(enc.Format()), 48000) // time scale: the sample rate
+enc.Send(ctx, audiocodec.S16Frame(samples, 48000, 2, 0))
 for {
 	p, err := enc.Receive(ctx)
-	if errors.Is(err, hwmediacodec.ErrAgain) { break }
-	aw.WritePacket(p)
+	if errors.Is(err, audiocodec.ErrAgain) { break }
+	aw.WritePacket(mediaformat.Packet(p))
 }
 enc.Flush(ctx)                                  // then Receive until io.EOF
 m.Close()
 ```
 
-- **`AudioFormat`** describes a compressed stream: codec, sample rate,
-  channels, the codec configuration (`Config`: the AudioSpecificConfig of
-  AAC, the `OpusHead` of Opus) and the encoder's delay. Containers report
-  it (`mp4.AudioTrack.Format`, `adts.Reader.Format`), an encoder reports
-  the one of its output (`AudioEncoder.Format`), and decoders and muxers
-  take it. For a stream from elsewhere it is enough to fill in the codec,
+- **`Format`** (`mediaformat.AudioFormat` on the container side)
+  describes a compressed stream: codec, sample rate, channels, the codec
+  configuration (`Config`: the AudioSpecificConfig of AAC, the `OpusHead`
+  of Opus; `mediaformat/aac` and `mediaformat/opus` read and write them)
+  and the encoder's delay. Containers report it (`mp4.AudioTrack.Format`,
+  `adts.Reader.Format`, `ogg.Reader.Format`), an encoder reports the one
+  of its output (`Encoder.Format`), and decoders and muxers take it. For a stream from elsewhere it is enough to fill in the codec,
   the sample rate and the channel count; an AAC decoder then assumes
   AAC-LC.
 - **Packets** are raw: one AAC access unit without ADTS header, one Opus
-  packet. `encoding/adts` adds and removes the ADTS header for `.aac`
+  packet. `mediaformat/adts` adds and removes the ADTS header for `.aac`
   files.
 - **Time.** An audio decoder hands each packet's PTS on to its frame.
   An encoder counts PTS and `Packet.Duration` in samples (the time scale
@@ -270,7 +283,7 @@ m.Close()
   caller holds the frame; `Flush` encodes whatever is left at once.
 - **Delay.** Encoders start early: the first packets of a stream code
   samples that are not part of the recording (2112 for AudioToolbox's AAC,
-  312 for its Opus; `AudioFormat.Delay`), and the last packet is padded to
+  312 for its Opus; `Format.Delay`), and the last packet is padded to
   full length. Timestamps account for this: a stream whose first sample
   is at 0 starts with a packet at PTS `-Delay`, and the last packet's
   `Duration` ends at the last real sample. The decoder returns every
@@ -320,10 +333,10 @@ legal advice; a product that ships commercially should have it checked.
 
 The codec API stops at the elementary stream: packets in, frames out,
 Annex-B on both ends. Files need a container, and
-`github.com/shibukawa/hwmediacodec/mediacontainer/mp4` is the bridge for
-MP4 and MOV, built on the box parser of
-[mp4ff](https://github.com/Eyevinn/mp4ff) (the one dependency this package
-adds; programs that do not import it do not link it):
+`github.com/shibukawa/hwmediacodec/mediaformat/mp4` is the bridge for
+MP4, M4A and MOV. It reads and writes the ISOBMFF boxes itself, in pure Go
+with no dependency (the decoder configuration records `avcC` and `hvcC`
+are built from the parameter sets the encoder puts in-band):
 
 ```go
 d, _ := mp4.Open("movie.mp4")
@@ -373,7 +386,10 @@ What the package takes care of:
   `Demuxer.MovieTimeScale` reports the source's).
 - Progressive output only (`ftyp`, `mdat`, `moov` at the end), `stco` or
   `co64` as the size requires, one chunk per run of samples of the same
-  track. Fragmented input is rejected.
+  track. Fragmented input is rejected. An edit list that ends the
+  presentation before the last sample (ffmpeg cuts the padding of the
+  last audio packet that way) shortens `PresentationLength` and the
+  `Duration` of the packets that run past the end.
 - `VideoTrack.PacketSource()` hands out access units with presentation
   times and seeks by the sync-sample table, which is what
   `playback.New` and `ebitenvideo.NewPlayerFromSource` take; `VideoTrack.ElementaryStream()`
@@ -400,7 +416,7 @@ What the package takes care of:
 
 ## WebM files
 
-`github.com/shibukawa/hwmediacodec/mediacontainer/webm` reads and writes
+`github.com/shibukawa/hwmediacodec/mediaformat/webm` reads and writes
 WebM, the Matroska subset of the web, for the pair every browser records
 and plays: AV1 video (`V_AV1`) and Opus audio (`A_OPUS`). It is written
 from the Matroska and WebM specifications without a dependency; VP8, VP9
@@ -409,12 +425,12 @@ and Vorbis tracks are listed by `Demuxer.Tracks` but not read.
 ```go
 d, _ := webm.Open("movie.webm")
 v := d.Video()                      // AV1, size, PacketSource with keyframe seeking
-a := d.Audio()                      // Opus: Format() for NewAudioDecoder, PacketSource
+a := d.Audio()                      // Opus: Format() for audiocodec.NewDecoder, PacketSource
 p, _ := ebitenvideo.NewPlayerFromSource(v.PacketSource(), ebitenvideo.WithAudio(a.PacketSource()))
 
 m, _ := webm.Create("out.webm")
 vw, _ := m.AddVideoTrack(hwmediacodec.AV1, timeScale) // configuration from the first keyframe's sequence header
-aw, _ := m.AddAudioTrack(enc.Format(), 48000)         // packets from an Opus AudioEncoder
+aw, _ := m.AddAudioTrack(mediaformat.AudioFormat(enc.Format()), 48000) // packets from an Opus audiocodec.Encoder
 vw.WritePacket(p)
 aw.WritePacket(q)
 m.Close()                           // Cues, SeekHead, duration, Segment size
@@ -460,6 +476,29 @@ remux them and check that ffmpeg decodes the copy to the same pictures,
 decode the AV1 of a written file bit-exactly against libdav1d, and take
 Opus from the system's encoder through a WebM file to ffmpeg's decoder
 and back.
+
+## Ogg Opus files
+
+`github.com/shibukawa/hwmediacodec/mediaformat/ogg` reads and writes Ogg
+Opus (`.opus`, RFC 7845), the file an Opus encoder's packets go into when
+there is no picture:
+
+```go
+r, _ := ogg.Open("voice.opus")       // the first logical stream, which must be Opus
+dec, _ := audiocodec.NewDecoder(ctx, audiocodec.Format(r.Format()))
+p, _ := r.ReadPacket()              // PTS at 48 kHz; the first packet starts at -PreSkip
+r.SeekKeyframe(10 * time.Second)    // 80 ms of preroll before the target
+
+w, _ := ogg.Create("out.opus", mediaformat.AudioFormat(enc.Format()), 48000)
+w.WritePacket(mediaformat.Packet(q)) // the last packet's short Duration trims the end
+w.Close()                           // the last page carries the end-of-stream flag
+```
+
+The reader checks every page's CRC, follows packets across pages and
+takes the end trimming from the last page's granule position; over an
+`io.ReadSeeker` it also seeks (by the page headers, read on the first
+seek) and knows its `Length`. Other codecs in Ogg (Vorbis, FLAC) are not
+read.
 
 ## Live HLS
 
@@ -584,7 +623,7 @@ rec.Close()                  // flushes the encoder, closes the sink
   (`WritePacket(hwmediacodec.Packet)` plus `Close`);
   `hwmediacodec.PacketWriterFunc` adapts a closure. The packets are Annex-B access
   units with in-band parameter sets, so writing `Packet.Data` to a file
-  gives a playable elementary stream. `mediacontainer/mp4` has an MP4
+  gives a playable elementary stream. `mediaformat/mp4` has an MP4
   file sink (`CreateVideoFile`, or `CreateAVFile` with a sound track)
   and an fMP4 segmenter for HLS, and
   `net/webrtc` a sink that feeds a pion track.
@@ -872,7 +911,7 @@ presentation order and the container.
 | Variable | Effect |
 | --- | --- |
 | `HWMEDIACODEC_BACKENDS` | Restricts and orders the video backends, as a comma-separated list of the names `Probe` reports: `vaapi` bypasses Intel VPL to exercise VA-API on the same GPU, `vpl,nvidia` prefers the integrated Intel GPU on a machine that also has an NVIDIA card. Unknown names are ignored |
-| `HWMEDIACODEC_AUDIO_BACKENDS` | The same for the audio backends (on Linux `libopus`, `libavcodec`, `fdk-aac`): `libopus,fdk-aac` decodes AAC with the FDK library |
+| `AUDIOCODEC_BACKENDS` | The same for the backends of `audiocodec` (on Linux `libopus`, `libavcodec`, `fdk-aac`): `libopus,fdk-aac` decodes AAC with the FDK library |
 | `HWMEDIACODEC_VAAPI_DEVICE` | Render node path for VA-API on multi-GPU machines (default: the first one libva can initialise) |
 | `HWMEDIACODEC_VPL_DEVICE` | Render node path for Intel VPL (default: the first Intel render node) |
 | `HWMEDIACODEC_NVIDIA_DEVICE` | CUDA device ordinal for NVDEC / NVENC |

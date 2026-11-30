@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 const (
@@ -194,7 +194,7 @@ func newTestEncoder(t *testing.T, c hwmediacodec.Codec, opts ...hwmediacodec.Enc
 
 func TestEncodeMatchesSource(t *testing.T) {
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			src := testutil.GenerateNV12Frames(t, encodeWidth, encodeHeight, 60)
 			enc := newTestEncoder(t, c, hwmediacodec.WithBitrate(1_000_000))
 			pkts := encodeAll(t, enc, src, encodeWidth, encodeHeight)
@@ -206,7 +206,7 @@ func TestEncodeMatchesSource(t *testing.T) {
 			}
 			checkParameterSets(t, c, pkts)
 			checkTimestamps(t, pkts, false)
-			path := writeStream(t, "out."+c.String(), pkts)
+			path := writeStream(t, "out."+c, pkts)
 			checkQuality(t, path, c, src, encodeWidth, encodeHeight)
 			infos := testutil.ProbeFrames(t, path, c)
 			if len(infos) != len(pkts) {
@@ -231,7 +231,7 @@ func TestEncodeMatchesSource(t *testing.T) {
 func TestEncodeOddWidth(t *testing.T) {
 	const w, h = 500, 300
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			requireHardwareEncode(t, c)
 			src := gradientNV12(w, h, 10)
 			enc, err := hwmediacodec.NewEncoder(context.Background(), c, w, h, hwmediacodec.WithFrameRate(testFPS), hwmediacodec.WithBitrate(2_000_000))
@@ -285,7 +285,7 @@ func TestEncodeOddWidth(t *testing.T) {
 // encode, then hardware decode, compared to the source.
 func TestTranscodeRoundTrip(t *testing.T) {
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			src := testutil.GenerateNV12Frames(t, encodeWidth, encodeHeight, 30)
 			enc := newTestEncoder(t, c, hwmediacodec.WithBitrate(1_500_000))
 			pkts := encodeAll(t, enc, src, encodeWidth, encodeHeight)
@@ -482,7 +482,7 @@ func TestEncodeForceKeyframe(t *testing.T) {
 
 func TestEncodeBFrames(t *testing.T) {
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			src := testutil.GenerateNV12Frames(t, encodeWidth, encodeHeight, 60)
 			enc := newTestEncoder(t, c, hwmediacodec.WithBitrate(1_000_000), hwmediacodec.WithBFrames())
 			pkts := encodeAll(t, enc, src, encodeWidth, encodeHeight)
@@ -491,7 +491,7 @@ func TestEncodeBFrames(t *testing.T) {
 			}
 			checkParameterSets(t, c, pkts)
 			checkTimestamps(t, pkts, true)
-			path := writeStream(t, "out."+c.String(), pkts)
+			path := writeStream(t, "out."+c, pkts)
 			checkQuality(t, path, c, src, encodeWidth, encodeHeight)
 			bframes, reordered := 0, 0
 			for _, info := range testutil.ProbeFrames(t, path, c) {
@@ -587,10 +587,10 @@ func TestEncodeProfiles(t *testing.T) {
 		{hwmediacodec.HEVC, hwmediacodec.ProfileMain, "Main"},
 	}
 	for _, tc := range cases {
-		t.Run(tc.codec.String()+"/"+tc.profile.String(), func(t *testing.T) {
+		t.Run(tc.codec+"/"+tc.profile.String(), func(t *testing.T) {
 			enc := newTestEncoder(t, tc.codec, hwmediacodec.WithProfile(tc.profile), hwmediacodec.WithBitrate(800_000))
 			pkts := encodeAll(t, enc, src, encodeWidth, encodeHeight)
-			path := writeStream(t, "out."+tc.codec.String(), pkts)
+			path := writeStream(t, "out."+tc.codec, pkts)
 			if got := testutil.ProbeProfile(t, path, tc.codec); !bytes.Contains([]byte(got), []byte(tc.want)) {
 				t.Errorf("ffprobe profile %q, want it to contain %q", got, tc.want)
 			}

@@ -42,42 +42,35 @@ func TestProbe(t *testing.T) {
 			}
 		}
 	case runtime.GOOS == "android":
-		// Every entry comes from MediaCodec: the video ones name a
-		// hardware codec (an emulator, with software codecs only, lists
-		// none), the audio ones the framework's software codecs.
+		// Every entry comes from MediaCodec and names a hardware codec (an
+		// emulator, with software codecs only, lists none).
 		for _, c := range caps {
-			if c.Backend != "mediacodec" || c.Hardware == c.Codec.IsAudio() {
+			if c.Backend != "mediacodec" || !c.Hardware {
 				t.Errorf("unexpected capability on android: %+v", c)
 			}
 		}
 	case runtime.GOOS == "linux":
 		// With no GPU, no libva, no libvpl and no NVIDIA driver the list
 		// has no video; with one, every entry comes from a Linux backend.
-		// The audio entries stand for the codec libraries installed.
 		for _, c := range caps {
-			video := (c.Backend == "vaapi" || c.Backend == "nvidia" || c.Backend == "vpl") && c.Hardware && !c.Codec.IsAudio()
-			audio := (c.Backend == "libopus" || c.Backend == "fdk-aac" || c.Backend == "libavcodec") && !c.Hardware && c.Codec.IsAudio()
-			if !video && !audio {
+			if !(c.Backend == "vaapi" || c.Backend == "nvidia" || c.Backend == "vpl") || !c.Hardware {
 				t.Errorf("unexpected capability on linux: %+v", c)
 			}
 		}
 	case runtime.GOOS == "windows" && (runtime.GOARCH == "amd64" || runtime.GOARCH == "arm64"):
 		// Hardware depends on the machine; only the backend identity is
-		// fixed. The NVIDIA backend exists on amd64 only. The audio
-		// entries are the system's software codecs.
+		// fixed. The NVIDIA backend exists on amd64 only.
 		for _, c := range caps {
 			nvidia := c.Backend == "nvidia" && runtime.GOARCH == "amd64"
-			audio := c.Backend == "mediafoundation" && c.Codec.IsAudio()
-			if (c.Backend != "mediafoundation" && !nvidia) || c.Hardware == audio {
+			if (c.Backend != "mediafoundation" && !nvidia) || !c.Hardware {
 				t.Errorf("unexpected capability on windows: %+v", c)
 			}
 		}
 	case runtime.GOOS == "js":
-		// What the browser reports a hardware video codec for, and its
-		// audio codecs, which are software; nothing under Node.js, which
-		// has no WebCodecs.
+		// What the browser reports a hardware video codec for; nothing
+		// under Node.js, which has no WebCodecs.
 		for _, c := range caps {
-			if c.Backend != "webcodecs" || c.Hardware == c.Codec.IsAudio() {
+			if c.Backend != "webcodecs" || !c.Hardware {
 				t.Errorf("unexpected capability in the browser: %+v", c)
 			}
 		}
@@ -94,7 +87,7 @@ func TestUnsupportedCodec(t *testing.T) {
 	// unsupported wherever Probe lists no hardware for it (an Apple chip
 	// older than the M3, a GPU without an AV1 decoder), and AV1 encoding
 	// everywhere.
-	unknown := hwmediacodec.Codec(200)
+	unknown := hwmediacodec.Codec("vp8")
 	_, err := hwmediacodec.NewDecoder(ctx, unknown)
 	if err == nil {
 		t.Fatal("expected an error for decoding an unknown codec")

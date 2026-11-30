@@ -7,11 +7,11 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/hevc"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
 	"github.com/shibukawa/hwmediacodec/internal/vaapi/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // Capability words as drivers report them.

@@ -8,7 +8,7 @@
 #
 # Each distribution runs three times: with every backend (AAC decodes
 # through libavcodec and encodes through libfdk-aac), with
-# HWMEDIACODEC_AUDIO_BACKENDS=libopus,fdk-aac (libfdk-aac decodes too) and
+# AUDIOCODEC_BACKENDS=libopus,fdk-aac (libfdk-aac decodes too) and
 # with libopus,libavcodec (the AAC encoding tests skip).
 #
 # DISTROS overrides the images, TESTFLAGS is passed to the test binaries
@@ -69,7 +69,7 @@ DOCKER
 mkdir -p bin/linuxaudio/he
 rm -f bin/linuxaudio/he/*
 if command -v afconvert >/dev/null 2>&1 && command -v ffmpeg >/dev/null 2>&1; then
-  go run ./internal/audiocmp -make -rate 48000 -channels 2 -seconds 2 >bin/linuxaudio/he/in.pcm
+  go run ./audiocodec/internal/audiocmp -make -rate 48000 -channels 2 -seconds 2 >bin/linuxaudio/he/in.pcm
   ffmpeg -v error -y -f s16le -ar 48000 -ac 2 -i bin/linuxaudio/he/in.pcm -c:a pcm_s16le bin/linuxaudio/he/in.wav
   afconvert -f m4af -d aach -b 64000 bin/linuxaudio/he/in.wav bin/linuxaudio/he/aach.m4a
   afconvert -f m4af -d aacp -b 32000 bin/linuxaudio/he/in.wav bin/linuxaudio/he/aacp.m4a
@@ -93,22 +93,21 @@ for distro in $distros; do
       *) echo "unsupported container architecture" >&2; exit 1 ;;
     esac
     mkdir -p bin/linuxaudio
-    for pkg in . ./playback ./mediacontainer/mp4 ./encoding/adts ./internal/audioutil ./internal/libopus ./internal/fdkaac; do
+    for pkg in ./audiocodec ./playback ./internal/containertest ./audiocodec/internal/audioutil ./audiocodec/internal/libopus ./audiocodec/internal/fdkaac; do
       name=$(basename "$(cd "$pkg" && pwd)")
-      [ "$pkg" = . ] && name=hwmediacodec
       CGO_ENABLED=0 GOOS=linux GOARCH=$arch go test -c -o "bin/linuxaudio/$name.test" "$pkg"
     done
   fi
   for backends in "" "libopus,fdk-aac" "libopus,libavcodec"; do
     echo "== $distro, audio backends: ${backends:-all}"
     $docker run --rm $platform \
-      -v "$PWD:/work:ro" -e HWMEDIACODEC_AUDIO_BACKENDS="$backends" \
+      -v "$PWD:/work:ro" -e AUDIOCODEC_BACKENDS="$backends" \
       "$image" sh -c '
         PATH=/work/bin/linuxaudio/he:$PATH
         ffmpeg -version | head -1
         status=0
-        cd /work && bin/linuxaudio/hwmediacodec.test -test.count=1 -test.run "Audio|SelectBackends|TestProbe" '"${TESTFLAGS:-}"' || status=1
-        for dir in playback mediacontainer/mp4 encoding/adts internal/audioutil internal/libopus internal/fdkaac; do
+        (cd /work/audiocodec && /work/bin/linuxaudio/audiocodec.test -test.count=1 -test.run "Audio|TestProbe" '"${TESTFLAGS:-}"') || status=1
+        for dir in playback internal/containertest audiocodec/internal/audioutil audiocodec/internal/libopus audiocodec/internal/fdkaac; do
           (cd /work/$dir && /work/bin/linuxaudio/$(basename $dir).test -test.count=1 -test.run "Audio|Sound|ADTS|Adts|Delay|Frames|Packet|LongFrame" '"${TESTFLAGS:-}"') || status=1
         done
         exit $status

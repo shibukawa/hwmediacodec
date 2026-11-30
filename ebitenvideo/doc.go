@@ -21,7 +21,7 @@
 // timestamps, so the frame rate is a parameter. NewPlayerFromSource takes
 // a hwmediacodec.PacketReader instead: anything that hands out access
 // units with presentation times, such as the MP4 demuxer
-// (mediacontainer/mp4, VideoTrack.PacketSource). A reader that is a
+// (mediaformat/mp4, VideoTrack.PacketSource). A reader that is a
 // hwmediacodec.PacketSeeker lets the player loop, report its Length and
 // Seek; an io.ReadSeeker given to NewPlayer gets that too, by scanning the
 // stream once for keyframes.

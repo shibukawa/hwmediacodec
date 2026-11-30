@@ -4,10 +4,12 @@ Small, complete programs that show how to use `hwmediacodec` for everyday
 jobs. They live in their own Go module (`github.com/shibukawa/hwmediacodec/examples`)
 so that the core library does not depend on Ebitengine and pion, which the
 game and streaming samples pull in. The reusable parts are packages of the
-core module: [`mediacontainer/mp4`](../mediacontainer/mp4) and
-[`net/hls`](../net/hls), [`capture`](../capture),
-[`image/heif`](../image/heif) and [`image/avif`](../image/avif), and the
-WebRTC broadcaster is the [`net/webrtc`](../net/webrtc) module. Inside the
+core module ([`net/hls`](../net/hls), [`capture`](../capture),
+[`image/heif`](../image/heif) and [`image/avif`](../image/avif)), the
+containers of the [`mediaformat`](../mediaformat) module
+([`mediaformat/mp4`](../mediaformat/mp4) and the others), the sound of
+the [`audiocodec`](../audiocodec) module, and the WebRTC broadcaster is
+the [`net/webrtc`](../net/webrtc) module. Inside the
 repository the module points at the core with a `replace ../` directive.
 
 Everything here was written and verified on an Apple Silicon Mac; the same
@@ -125,7 +127,7 @@ func (g *game) Draw(screen *ebiten.Image) {
 rec.Close()                  // flushes the encoder, finishes the file
 ```
 
-- `mp4.CreateVideoFile` (`mediacontainer/mp4`) is an MP4 file with one video track
+- `mp4.CreateVideoFile` (`mediaformat/mp4`) is an MP4 file with one video track
   (`record`, and `-record` of `texture`).
 - `mp4.Segmenter` cuts the packets into fMP4 segments for
   `hls.Playlist` (`hls`).
@@ -247,7 +249,7 @@ updates in place, so the video goes wherever an image goes:
   and a vignette with `imageSrc0At`, kept gentle so real footage still
   looks like itself.
 
-MP4 input is demuxed by the `mediacontainer/mp4` package: `VideoTrack.PacketSource()`
+MP4 input is demuxed by the `mediaformat/mp4` package: `VideoTrack.PacketSource()`
 is a `hwmediacodec.PacketSeeker` (access units with
 presentation times, the sync-sample table for seeking, the track length),
 so `ebitenvideo.NewPlayerFromSource` plays it without an `-fps` flag and

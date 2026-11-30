@@ -32,6 +32,7 @@ type slot struct {
 }
 
 type decoder struct {
+	codec.OrderHolder
 	cfg   codec.DecoderConfig
 	class js.Value // the VideoDecoder constructor
 
@@ -422,7 +423,7 @@ func (d *decoder) Send(ctx context.Context, p codec.Packet) error {
 	if err != nil {
 		return err
 	}
-	d.inflight[ts] = inflightFrame{pts: p.PTS, order: codec.PacketOrder(p)}
+	d.inflight[ts] = inflightFrame{pts: p.PTS, order: d.PacketOrder()}
 	d.waitKeyframe = false
 	return d.waitQueue(ctx)
 }

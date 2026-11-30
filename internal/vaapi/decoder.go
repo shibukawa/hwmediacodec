@@ -10,10 +10,10 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
 	"github.com/shibukawa/hwmediacodec/internal/vaapi/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // outputSlack is the number of decoded pictures that may wait for Receive
@@ -58,6 +58,7 @@ type sequence struct {
 }
 
 type decoder struct {
+	codec.OrderHolder
 	mu   sync.Mutex
 	cfg  codec.DecoderConfig
 	dpy  *display
@@ -255,7 +256,7 @@ func (d *decoder) Send(ctx context.Context, p codec.Packet) error {
 	s.inDPB = cur.Reference
 	s.pendingOutput = true
 	s.pts = p.PTS
-	s.order = codec.PacketOrder(p)
+	s.order = d.PacketOrder()
 	s.cropX, s.cropY, s.width, s.height = sps.Crop()
 	s.codedW, s.codedH = sps.CodedWidth(), sps.CodedHeight()
 

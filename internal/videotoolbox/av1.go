@@ -54,7 +54,7 @@ func (d *decoder) sendAV1(p codec.Packet) error {
 		d.waitKeyframe = false
 	}
 	data := av1SampleData(p.Data, tu)
-	in := inflightFrame{pts: p.PTS, order: codec.PacketOrder(p)}
+	in := inflightFrame{pts: p.PTS, order: d.PacketOrder()}
 	err = d.decodePacket(data, in)
 	if err == errSessionInvalid {
 		return d.recoverSession(tu.Keyframe, func() error { return d.decodePacket(data, in) })

@@ -1,5 +1,5 @@
 // Package hwmediacodec drives the operating system's hardware video decode and
-// encode engines, and its audio codecs, from Go without cgo.
+// encode engines from Go without cgo.
 //
 // Native libraries are loaded at run time (dlopen on macOS, iOS, Linux and
 // Android, LoadLibrary on Windows), so CGO_ENABLED=0 builds and
@@ -46,23 +46,19 @@
 // "AV1 Video Extension" package), on Android where the SoC has an AV1
 // decoder, and in a browser that reports a hardware AV1 decoder. A Packet
 // is then one temporal unit (an IVF
-// frame or ISOBMFF sample; see package mediacontainer/ivf), each yielding one frame in
+// frame or ISOBMFF sample; see package mediaformat/ivf), each yielding one frame in
 // presentation order. AV1 encoding is available through VA-API on Linux
 // (8-bit Main profile, GPUs with an AV1 encoder such as the AMD RX 7000 series
 // and Radeon 700M/800M); the other backends do not encode AV1 yet.
 // The separate module github.com/shibukawa/hwmediacodec/ebitenvideo plays
 // streams in Ebitengine.
 //
-// AAC and Opus audio is decoded and encoded through the codecs of the
-// platform (see NewAudioDecoder and NewAudioEncoder): AudioToolbox on
-// macOS and iOS, MediaCodec on Android, Media Foundation on Windows (which
-// has no Opus encoder), WebCodecs in the browser as far as the browser has
-// the codecs, and on Linux, which has no codecs of its own, the libraries
-// of the distribution where they are installed (libopus, libavcodec for
-// AAC decoding, libfdk-aac for AAC encoding). They run in software; the
-// library contains no codec and bundles none. HWMEDIACODEC_AUDIO_BACKENDS
-// restricts and reorders the audio backends ("libopus", "libavcodec",
-// "fdk-aac" on Linux) the way HWMEDIACODEC_BACKENDS does the video ones.
+// Two modules of the repository work alongside and need nothing of this
+// one: github.com/shibukawa/hwmediacodec/mediaformat splits and assembles
+// the files (MP4, WebM, Ogg, ADTS, IVF) whose packets the decoders take
+// and the encoders produce (Packet and Codec here are its types), and
+// github.com/shibukawa/hwmediacodec/audiocodec decodes and encodes AAC
+// and Opus with the codecs of the platform.
 //
 // On Linux the VA-API backend opens the first usable DRM render node and the
 // Intel VPL backend the first Intel one; set HWMEDIACODEC_VAAPI_DEVICE or
@@ -111,19 +107,6 @@
 //	}
 //	enc.Flush(ctx)
 //	// Receive until io.EOF, then Close.
-//
-// # Audio
-//
-//	dec, err := hwmediacodec.NewAudioDecoder(ctx, track.Format()) // *mp4.AudioTrack
-//	...
-//	if err := dec.Send(ctx, packet); err != nil { ... }
-//	f, err := dec.Receive(ctx) // interleaved samples in f.Data, see f.Int16s
-//
-//	enc, err := hwmediacodec.NewAudioEncoder(ctx, hwmediacodec.AAC, 48000, 2,
-//		hwmediacodec.WithBitrate(128_000))
-//	...
-//	if err := enc.Send(ctx, hwmediacodec.S16Frame(samples, 48000, 2, pts)); err != nil { ... }
-//	p, err := enc.Receive(ctx) // one raw AAC access unit; enc.Format() describes the stream
 package hwmediacodec
 
 import (
@@ -209,17 +192,6 @@ func backends() []codec.Backend {
 	return selectBackends(codec.Backends(), os.Getenv(backendsEnv))
 }
 
-// audioBackendsEnv is backendsEnv for the audio backends, which have
-// names of their own (for example "libavcodec" to decode AAC with FFmpeg's
-// library on a Linux machine that has libfdk-aac as well).
-const audioBackendsEnv = "HWMEDIACODEC_AUDIO_BACKENDS"
-
-// audioBackends returns the audio backends to consult, honouring
-// audioBackendsEnv.
-func audioBackends() []codec.AudioBackend {
-	return selectBackends(codec.AudioBackends(), os.Getenv(audioBackendsEnv))
-}
-
 // selectBackends picks the backends named in list, in the order given
 // there. Names that match no backend are ignored.
 func selectBackends[B interface{ Name() string }](all []B, list string) []B {
@@ -244,9 +216,7 @@ func selectBackends[B interface{ Name() string }](all []B, list string) []B {
 }
 
 // Probe reports every codec/direction pair the registered backends can serve
-// on this machine: the hardware video engines first, then the audio codecs
-// of the operating system (Capability.Hardware is false for those; test
-// Codec.IsAudio to tell the two apart). It returns an empty (non-nil)
+// on this machine. It returns an empty (non-nil)
 // slice, not an error, when nothing is present.
 func Probe(ctx context.Context) ([]Capability, error) {
 	out := []Capability{}
@@ -257,8 +227,7 @@ func Probe(ctx context.Context) ([]Capability, error) {
 		}
 		out = append(out, caps...)
 	}
-	audio, err := probeAudio(ctx)
-	return append(out, audio...), err
+	return out, nil
 }
 
 // NewDecoder opens a hardware decoder for c on the first backend that
@@ -275,8 +244,8 @@ func NewDecoder(ctx context.Context, c Codec, opts ...DecoderOption) (Decoder, e
 	for _, o := range opts {
 		o.ApplyDecoder(&cfg)
 	}
-	if c.IsAudio() {
-		return nil, &UnsupportedError{Codec: c, Direction: Decode, Reason: "an audio codec; use NewAudioDecoder"}
+	if !codec.IsVideo(c) {
+		return nil, &UnsupportedError{Codec: c, Direction: Decode, Reason: "not a video codec (audio is github.com/shibukawa/hwmediacodec/audiocodec's)"}
 	}
 	if cfg.TimeScale <= 0 {
 		return nil, fmt.Errorf("hwmediacodec: time scale must be positive, got %d", cfg.TimeScale)
@@ -344,8 +313,8 @@ func NewEncoder(ctx context.Context, c Codec, width, height int, opts ...Encoder
 		o.ApplyEncoder(&cfg)
 	}
 	switch {
-	case c.IsAudio():
-		return nil, &UnsupportedError{Codec: c, Direction: Encode, Reason: "an audio codec; use NewAudioEncoder"}
+	case !codec.IsVideo(c):
+		return nil, &UnsupportedError{Codec: c, Direction: Encode, Reason: "not a video codec (audio is github.com/shibukawa/hwmediacodec/audiocodec's)"}
 	case width <= 0 || height <= 0:
 		return nil, fmt.Errorf("hwmediacodec: picture size must be positive, got %dx%d", width, height)
 	case width > math.MaxInt32 || height > math.MaxInt32 || cfg.InputFormat.PlaneCount() > 0 && cfg.InputFormat.FrameSize(width, height) == 0:
@@ -407,29 +376,18 @@ type encoderOption func(*codec.EncoderConfig)
 
 func (f encoderOption) ApplyEncoder(c *codec.EncoderConfig) { f(c) }
 
-// sharedOption is an option every constructor accepts. The audio halves
-// are nil where the option means nothing for audio.
+// sharedOption is an option both constructors accept.
 type sharedOption struct {
-	dec      func(*codec.DecoderConfig)
-	enc      func(*codec.EncoderConfig)
-	audioEnc func(*codec.AudioEncoderConfig)
+	dec func(*codec.DecoderConfig)
+	enc func(*codec.EncoderConfig)
 }
 
 func (o sharedOption) ApplyDecoder(c *codec.DecoderConfig) { o.dec(c) }
 func (o sharedOption) ApplyEncoder(c *codec.EncoderConfig) { o.enc(c) }
 
-func (o sharedOption) ApplyAudioDecoder(*codec.AudioDecoderConfig) {}
-func (o sharedOption) ApplyAudioEncoder(c *codec.AudioEncoderConfig) {
-	if o.audioEnc != nil {
-		o.audioEnc(c)
-	}
-}
-
 // WithSoftwareFallback lets a backend use the operating system's software
 // codec when no hardware engine exists for the codec. By default the request
-// is rejected with ErrUnsupported instead. It applies to the video decoders
-// and encoders; the audio codecs run in software everywhere and take the
-// option without needing it.
+// is rejected with ErrUnsupported instead.
 func WithSoftwareFallback() Option {
 	return sharedOption{
 		dec: func(c *codec.DecoderConfig) { c.AllowSoftware = true },
@@ -438,14 +396,11 @@ func WithSoftwareFallback() Option {
 }
 
 // WithTimeScale sets the number of PTS units per second. The default is
-// 90000 for video and the sample rate for an audio encoder, so that audio
-// timestamps count samples. An audio decoder hands the PTS of each packet
-// on unchanged, whatever its unit, and takes the option without effect.
+// 90000 (DefaultTimeScale).
 func WithTimeScale(unitsPerSecond int32) Option {
 	return sharedOption{
-		dec:      func(c *codec.DecoderConfig) { c.TimeScale = unitsPerSecond },
-		enc:      func(c *codec.EncoderConfig) { c.TimeScale = unitsPerSecond },
-		audioEnc: func(c *codec.AudioEncoderConfig) { c.TimeScale = unitsPerSecond },
+		dec: func(c *codec.DecoderConfig) { c.TimeScale = unitsPerSecond },
+		enc: func(c *codec.EncoderConfig) { c.TimeScale = unitsPerSecond },
 	}
 }
 
@@ -484,24 +439,17 @@ func WithFrameRate(fps float64) EncoderOption {
 	return encoderOption(func(c *codec.EncoderConfig) { c.FrameRate = fps })
 }
 
-// WithBitrate sets the target bitrate in bits per second, for a video or an
-// audio encoder. The rate control mode is VBR unless WithRateControl(CBR)
-// is also given.
-func WithBitrate(bitsPerSecond int) SharedEncoderOption {
-	return sharedEncoderOption{
-		video: func(c *codec.EncoderConfig) { c.Bitrate = bitsPerSecond },
-		audio: func(c *codec.AudioEncoderConfig) { c.Bitrate = bitsPerSecond },
-	}
+// WithBitrate sets the target bitrate in bits per second. The rate control
+// mode is VBR unless WithRateControl(CBR) is also given.
+func WithBitrate(bitsPerSecond int) EncoderOption {
+	return encoderOption(func(c *codec.EncoderConfig) { c.Bitrate = bitsPerSecond })
 }
 
 // WithRateControl selects VBR (default) or CBR for the bitrate given with
-// WithBitrate, for a video or an audio encoder. Backends that cannot do CBR
+// WithBitrate. Backends that cannot do CBR
 // report ErrUnsupported.
-func WithRateControl(rc RateControl) SharedEncoderOption {
-	return sharedEncoderOption{
-		video: func(c *codec.EncoderConfig) { c.RateControl = rc },
-		audio: func(c *codec.AudioEncoderConfig) { c.RateControl = rc },
-	}
+func WithRateControl(rc RateControl) EncoderOption {
+	return encoderOption(func(c *codec.EncoderConfig) { c.RateControl = rc })
 }
 
 // WithQuality requests constant-quality coding with q in (0, 1] (higher is

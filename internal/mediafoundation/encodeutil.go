@@ -3,8 +3,8 @@ package mediafoundation
 import (
 	"fmt"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // codecFrame is the raw frame type; aliased so the pure-Go helpers read well.
