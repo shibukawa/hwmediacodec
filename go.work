@@ -10,5 +10,14 @@ use (
 	./ebitenvideo
 	./cmd/hwmediacodec
 	./examples
+	./audiocodec
+	./mediaformat
 	./net/webrtc
+)
+
+// mediaformat and audiocodec are not tagged yet: until they are, the
+// version the other modules require resolves to the working tree here.
+replace (
+	github.com/shibukawa/hwmediacodec/audiocodec v0.1.0 => ./audiocodec
+	github.com/shibukawa/hwmediacodec/mediaformat v0.1.0 => ./mediaformat
 )

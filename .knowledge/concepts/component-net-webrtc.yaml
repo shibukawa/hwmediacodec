@@ -86,11 +86,11 @@ verification:
         2026-10-09
     basis:
     - path: net/webrtc/broadcaster.go
-      input_hash: b8cd22748c6f88dd11cda1999e712351dc9ff54c29178c11f690be6316655b16
+      input_hash: b54036bd907333f78417b30bf414cb25c328c03b0ad2f6673ba911a58abd0a2d
     - path: net/webrtc/broadcaster_test.go
-      input_hash: f00ebf5afcbec5b5f2497daed36654147cc64c8b29d9844d764bd13faf0c600f
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
+      input_hash: 8e002e1dcb69e20fd592ba9e58dd9038ca9383a1a7212ba3b739ecbdc43b2111
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
   webrtc-broadcaster-test:
     state: passed
     method: integration
@@ -104,11 +104,11 @@ verification:
       note: no hardware - loopback pion viewer, ffmpeg-made stream; run 2026-10-10 in the workspace
     basis:
     - path: net/webrtc/broadcaster.go
-      input_hash: b8cd22748c6f88dd11cda1999e712351dc9ff54c29178c11f690be6316655b16
+      input_hash: b54036bd907333f78417b30bf414cb25c328c03b0ad2f6673ba911a58abd0a2d
     - path: net/webrtc/broadcaster_test.go
-      input_hash: f00ebf5afcbec5b5f2497daed36654147cc64c8b29d9844d764bd13faf0c600f
+      input_hash: 8e002e1dcb69e20fd592ba9e58dd9038ca9383a1a7212ba3b739ecbdc43b2111
     - path: net/webrtc/go.mod
-      input_hash: fe4e2197cc42e88ec0db4bfb11d53890107b2b68975694b690c97bf583bdfbe9
+      input_hash: b7272ec080b2efe42361fa1b583a2a1789af427638411c1026968e573dad7126
   webrtc-page-test:
     state: passed
     method: unit
@@ -141,7 +141,7 @@ verification:
         was connected in this run; playback in a browser was last checked before the move (milestone:examples-webrtc).
     basis:
     - path: examples/webrtc/main.go
-      input_hash: 0efee88242a9e3eb9b70558d1054d96a19b8727971d6f9c81200c5e73c57daff
+      input_hash: e8f8863592316296d493e254f251d1eed56da2a29111f675a108b912d184c3a5
 open_questions:
   exwebrtc-latency-measurement:
     text: End-to-end glass-to-glass latency was not measured (the pane could not be filmed); jitter buffer

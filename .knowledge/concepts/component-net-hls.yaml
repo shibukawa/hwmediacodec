@@ -74,11 +74,11 @@ verification:
         run 2026-10-09
     basis:
     - path: net/hls/playlist.go
-      input_hash: 9f3bf17b72f62027a1efd730226dd585a072b60ebdfc6f1df741e28f8ac7345f
+      input_hash: 9eb99947398445520d45923bf8a1addfddaba31739a738617017a0bca53fc3f5
     - path: net/hls/playlist_test.go
-      input_hash: 488517494859d7d59c48aed5eaa801000c9991e4864ea7a6f9391c9f236fd42f
-    - path: mediacontainer/mp4/segmenter.go
-      input_hash: 62814194e3d22e9ebf0771a97e1a458f66cbc5b8c7286a42639aeeef9495be6a
+      input_hash: ad05bbbe3bcadcfc0813be5541b97b09a3964c38309ef432b130efe4136d545c
+    - path: mediaformat/mp4/segmenter.go
+      input_hash: 6dbe5cbbc10bc850f07216a6f0d13e9e198370cd1fbee33073ed1b40406aa605
   exscreen-hls-live-run:
     state: passed
     method: manual
@@ -97,9 +97,9 @@ verification:
         player, advanced to the live edge; autoplay needed an explicit play() in that pane
     basis:
     - path: examples/hls/main.go
-      input_hash: a79eb3f418a3e60364f809c2327fbae60dba60e69b8da23e82ec337b6db6a9d1
+      input_hash: 7d126f96b17c2d9b57e9be3af727956f151ee65ff9a9374000cbb5bce0f876be
     - path: net/hls/playlist.go
-      input_hash: 9f3bf17b72f62027a1efd730226dd585a072b60ebdfc6f1df741e28f8ac7345f
+      input_hash: 9eb99947398445520d45923bf8a1addfddaba31739a738617017a0bca53fc3f5
   hls-playlist-test:
     state: passed
     method: integration
@@ -113,11 +113,11 @@ verification:
       note: no hardware - packets come from demuxing an ffmpeg-made file; run 2026-10-10
     basis:
     - path: net/hls/playlist.go
-      input_hash: 9f3bf17b72f62027a1efd730226dd585a072b60ebdfc6f1df741e28f8ac7345f
+      input_hash: 9eb99947398445520d45923bf8a1addfddaba31739a738617017a0bca53fc3f5
     - path: net/hls/playlist_test.go
-      input_hash: 488517494859d7d59c48aed5eaa801000c9991e4864ea7a6f9391c9f236fd42f
-    - path: mediacontainer/mp4/segmenter.go
-      input_hash: 62814194e3d22e9ebf0771a97e1a458f66cbc5b8c7286a42639aeeef9495be6a
+      input_hash: ad05bbbe3bcadcfc0813be5541b97b09a3964c38309ef432b130efe4136d545c
+    - path: mediaformat/mp4/segmenter.go
+      input_hash: 6dbe5cbbc10bc850f07216a6f0d13e9e198370cd1fbee33073ed1b40406aa605
   hls-page-test:
     state: passed
     method: unit
@@ -150,7 +150,7 @@ verification:
         served as text/html and ffprobe read h264 1280x720 from index.m3u8; no browser playback this time
     basis:
     - path: examples/hls/main.go
-      input_hash: a79eb3f418a3e60364f809c2327fbae60dba60e69b8da23e82ec337b6db6a9d1
+      input_hash: 7d126f96b17c2d9b57e9be3af727956f151ee65ff9a9374000cbb5bce0f876be
 facts:
   api:
     hls: Playlist{SetInit, Add, End, M3U8, ServeHTTP} serving /, /index.m3u8, /init.mp4, /seg_N.m4s; flags

@@ -215,7 +215,7 @@ itself:
   An Opus decoder that is given the identification header drops the
   pre-skip itself, so the header is kept from it.
 - An encoder's chunks are stamped from 0, with no word about the
-  samples the encoder starts early by. `NewAudioEncoder` therefore runs
+  samples the encoder starts early by. `audiocodec.NewEncoder` therefore runs
   a trial the first time a configuration is asked for: a short signal is
   encoded, an Opus encoder's delay is read from the identification
   header it reports, and an AAC encoder's is measured by decoding the
@@ -225,7 +225,7 @@ itself:
 - The trial also shows whether the encoder works: Chrome's AAC encoder
   on macOS says yes to 64 kbit/s stereo at 48 kHz in `isConfigSupported`
   and then fails on the first packets, which the backend reports as
-  `ErrUnsupported` from `NewAudioEncoder` (80 kbit/s and above work).
+  `ErrUnsupported` from `audiocodec.NewEncoder` (80 kbit/s and above work).
 - A bitrate the browser's encoder does not offer is not refused: Chrome
   encodes at its default instead (32 kbit/s asked, 138 kbit/s made), and
   nothing in the API tells. Chrome's AAC encoder gives the same packets

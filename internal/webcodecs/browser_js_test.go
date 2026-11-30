@@ -10,12 +10,12 @@ import (
 	"syscall/js"
 	"testing"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/pixconv"
 	"github.com/shibukawa/hwmediacodec/internal/reorder"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/ivf"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
+	"github.com/shibukawa/hwmediacodec/mediaformat/ivf"
 )
 
 // These tests need a browser (scripts/browser_test.sh ./internal/webcodecs);
@@ -187,7 +187,7 @@ func compare(t *testing.T, got, want [][32]byte) {
 func TestSoftwareDecodeMatchesReference(t *testing.T) {
 	requireWebCodecs(t)
 	for _, c := range []codec.Codec{codec.H264, codec.HEVC, codec.AV1} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			software(t)
 			d := openDecoder(t, c, codec.NV12)
 			s := testutil.GenerateStreamBFrames(t, c, 320, 240, 40, 2)
@@ -212,7 +212,7 @@ func TestWidenedFramesMatchFixture(t *testing.T) {
 	keepBrowserForm = true
 	t.Cleanup(func() { keepBrowserForm = false })
 	for _, c := range []codec.Codec{codec.H264, codec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			const w, h = 320, 240
 			d := openDecoder(t, c, codec.NV12)
 			s := testutil.GenerateStreamBFrames(t, c, w, h, 30, 2)
@@ -258,7 +258,7 @@ func TestWidenedFramesMatchFixture(t *testing.T) {
 func TestWidenedFramesRestored(t *testing.T) {
 	requireWebCodecs(t)
 	for _, c := range []codec.Codec{codec.H264, codec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			const w, h = 320, 240
 			d := openDecoder(t, c, codec.NV12)
 			s := testutil.GenerateStreamBFrames(t, c, w, h, 30, 2)
@@ -420,7 +420,7 @@ func TestNativeFrames(t *testing.T) {
 	requireWebCodecs(t)
 	ctx := context.Background()
 	for _, c := range []codec.Codec{codec.H264, codec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			const w, h, n = 320, 240, 24
 			d := openDecoder(t, c, codec.Native)
 			s, pts := testutil.GenerateStreamWithTimestamps(t, c, w, h, n, 2)

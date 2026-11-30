@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 )
 
 func TestPlaylistOwnsDataAndDropsReferences(t *testing.T) {

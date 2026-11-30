@@ -73,21 +73,21 @@ verification:
         output frame for frame
     basis:
     - path: internal/reorder/decoder.go
-      input_hash: a5f21bbe75eabbb1269f8bf0e0373d880d6d75999876fc9a9ce67a0f960e94e1
+      input_hash: c852d2d4d75399efb98fa13775a2039b1ad2ec10341179fa39b6cbe7e5753a59
     - path: internal/reorder/buffer.go
       input_hash: 3405ee1eb69c97897d0bb585b571c1beceeebae0b8df13669704f0050c723ded
     - path: internal/reorder/tracker.go
-      input_hash: 96505cdb897ca6b111d8e84cd123ccf7d7796d8c523166feb6a1e277fae095bd
+      input_hash: 589b8100323bc1190823d4a8ceb91b40433d434ad3c47361e28b5668338ded9f
     - path: internal/h264/poc.go
       input_hash: 70520975ce687d17475f9f2909a56f64e32fc92ad8148067fda8c479982b0a11
     - path: internal/hevc/hevc.go
       input_hash: 7c1f005b61842209709be7b3e2894a44e93a8aa9c10e47013d391e072f7cddf6
     - path: internal/videotoolbox/decoder.go
-      input_hash: feb199472a99d8a5fc6c8964d51acad9e688abcc3245ffaf7593448023a4f399
+      input_hash: 7f5c898e98ffe873c0b3ce141f2dad5196c93504f2a23c348b3f698a566fc8b0
     - path: hwmediacodec.go
-      input_hash: caf9a656ec615acdd0f367f7f6753f9e741af29e6f47b697070aceb99f7b0cc4
+      input_hash: eee641c7646515e7780b8d7940f727dd8ffcc69ec684edca0e554e72e9355d1b
     - path: decode_test.go
-      input_hash: ac98b671444f28cafc813e9a029d0af4752c3ad40d69937e2ab9179da3d7da5f
+      input_hash: d8b7629751493bd6d1c58280a67176ce8b4b237535b5e2d86915974015fccfef
     - path: internal/testutil/ffmpeg.go
       input_hash: 8e92f1f999ce429861223f0bd9f26b8531b08eb7305707a5cf818229b12456a3
   dor-reorder-oracle-test:
@@ -107,17 +107,17 @@ verification:
         streams without B-frames hold nothing back
     basis:
     - path: internal/reorder/decoder.go
-      input_hash: a5f21bbe75eabbb1269f8bf0e0373d880d6d75999876fc9a9ce67a0f960e94e1
+      input_hash: c852d2d4d75399efb98fa13775a2039b1ad2ec10341179fa39b6cbe7e5753a59
     - path: internal/reorder/buffer.go
       input_hash: 3405ee1eb69c97897d0bb585b571c1beceeebae0b8df13669704f0050c723ded
     - path: internal/reorder/tracker.go
-      input_hash: 96505cdb897ca6b111d8e84cd123ccf7d7796d8c523166feb6a1e277fae095bd
+      input_hash: 589b8100323bc1190823d4a8ceb91b40433d434ad3c47361e28b5668338ded9f
     - path: internal/h264/poc.go
       input_hash: 70520975ce687d17475f9f2909a56f64e32fc92ad8148067fda8c479982b0a11
     - path: internal/hevc/hevc.go
       input_hash: 7c1f005b61842209709be7b3e2894a44e93a8aa9c10e47013d391e072f7cddf6
     - path: internal/reorder/reorder_test.go
-      input_hash: f86ff5e4f5695326cea62ebb6d635b7ecc1e7958fe85861a5860526cf3a59776
+      input_hash: e61040ed106d8733be86adaba1930ae4c63f2dbe5276b0fb63a64dd2d750a5d5
     - path: internal/testutil/ffmpeg.go
       input_hash: 8e92f1f999ce429861223f0bd9f26b8531b08eb7305707a5cf818229b12456a3
   dor-reorder-buffer-unit-test:
@@ -137,7 +137,7 @@ verification:
     - path: internal/reorder/buffer.go
       input_hash: 3405ee1eb69c97897d0bb585b571c1beceeebae0b8df13669704f0050c723ded
     - path: internal/reorder/reorder_test.go
-      input_hash: f86ff5e4f5695326cea62ebb6d635b7ecc1e7958fe85861a5860526cf3a59776
+      input_hash: e61040ed106d8733be86adaba1930ae4c63f2dbe5276b0fb63a64dd2d750a5d5
   dor-decode-order-test:
     state: passed
     method: integration
@@ -152,9 +152,9 @@ verification:
       locator: TestDecodeOrderOption
     basis:
     - path: hwmediacodec.go
-      input_hash: caf9a656ec615acdd0f367f7f6753f9e741af29e6f47b697070aceb99f7b0cc4
+      input_hash: eee641c7646515e7780b8d7940f727dd8ffcc69ec684edca0e554e72e9355d1b
     - path: decode_test.go
-      input_hash: ac98b671444f28cafc813e9a029d0af4752c3ad40d69937e2ab9179da3d7da5f
+      input_hash: d8b7629751493bd6d1c58280a67176ce8b4b237535b5e2d86915974015fccfef
 open_questions:
   dor-vui-less-h264-latency:
     text: H.264 streams without VUI bitstream_restriction (VideoToolbox's own encoder writes none) are

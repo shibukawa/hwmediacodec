@@ -53,6 +53,7 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
 )
 
 // Option configures a Player.
@@ -65,7 +66,7 @@ type config struct {
 	format   hwmediacodec.PixelFormat
 
 	audio         AudioSource
-	audioFormat   hwmediacodec.SampleFormat
+	audioFormat   audiocodec.SampleFormat
 	audioChannels int
 }
 
@@ -99,7 +100,7 @@ func WithAudio(src AudioSource) Option { return func(c *config) { c.audio = src 
 
 // WithAudioFormat sets the sample format of the audio stream: F32 (the
 // default) or S16.
-func WithAudioFormat(f hwmediacodec.SampleFormat) Option {
+func WithAudioFormat(f audiocodec.SampleFormat) Option {
 	return func(c *config) { c.audioFormat = f }
 }
 
@@ -188,7 +189,7 @@ func New(src hwmediacodec.PacketReader, opts ...Option) (*Player, error) {
 		o(&cfg)
 	}
 	if cfg.audioFormat == 0 {
-		cfg.audioFormat = hwmediacodec.F32
+		cfg.audioFormat = audiocodec.F32
 	}
 	if cfg.audioFormat.BytesPerSample() == 0 {
 		return nil, fmt.Errorf("playback: unknown audio sample format %s", cfg.audioFormat)

@@ -155,7 +155,7 @@ func (d *decoder) sendHEVC(p codec.Packet, nals [][]byte) error {
 	s.inDPB = true
 	s.pendingOutput = sh.PicOutput
 	s.pts = p.PTS
-	s.order = codec.PacketOrder(p)
+	s.order = d.PacketOrder()
 	s.cropX, s.cropY, s.width, s.height = sps.Crop()
 	s.codedW, s.codedH = sps.Width, sps.Height
 

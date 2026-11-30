@@ -412,13 +412,13 @@ verification:
     - path: scripts/crossbuild.sh
       input_hash: 17e3eb8367799e71b70486751fde77b39e9f8358f3a3bec6a321cffd4d36c14e
     - path: backends_windows.go
-      input_hash: 95d5afa01916a2486f2a7d5c64759d2861ed93fc78d19f0070258822a9e6262e
+      input_hash: fbdaf75f054445747ac732b818763350786a656e2a1279e687ee9efc818a46ec
     - path: backends_other.go
       input_hash: a9f3d6017bf162492a1af1b1bd15a41d5f05a7a79f72cbd03ef045efa0187a65
     - path: internal/mediafoundation/backend.go
-      input_hash: 7d1f296ce8e2400ca35f5fb905d31b2f9b9ac423e75bf8845d896f96e887c175
+      input_hash: 4f4702aacefdb7ae536816164be14382f8ea6d3ace9c3ba156fc04cd127a0e1d
     - path: internal/mediafoundation/decoder.go
-      input_hash: d24fe8f2c7facdcf296764c881a60756d3839327369e5fd66f14601b42fc6944
+      input_hash: 652e0c737815b388cfd70c9a613a13f924ec44380d04c7993e508f9b93ba0eaa
     - path: internal/mediafoundation/sys/sys.go
       input_hash: 84d9a03b80f96f6addcbbb652ea4badedfd118ce1ac7cd0a9694942b72267e49
     - path: internal/mediafoundation/sys/com.go
@@ -426,13 +426,13 @@ verification:
     - path: internal/mediafoundation/sys/d3d11.go
       input_hash: 8fa889aa62aa62e4a9e31790bac54ea00cf2ac6856a6d66cecaef6f9df837e66
     - path: internal/mediafoundation/sys/guid.go
-      input_hash: 941ba5008645e8c4f0479ac30d0820b5992ddf60ec207678811342a99d4d94b8
+      input_hash: 4626a666e896acb922fa25825f3960cccb0190dc6a84d6a793bd4991869f9766
     - path: internal/mediafoundation/sys/mftenumex_amd64.go
       input_hash: a9b71b9f4c2e17761de291f630e221f84ab13965b627be1a4b1f03b80aaff5be
     - path: internal/mediafoundation/sys/mftenumex_arm64.go
       input_hash: 17adee94e73aa9bfa32381632547621fcf4d87185ab988689589451d4654332e
     - path: internal/mediafoundation/encoder.go
-      input_hash: 7332d85e3a9f053e43c9ae1b137f6baf85898f723c98748e67a305e7ad0df4c3
+      input_hash: 7d84a285eb81ad193031906a79b814068d96594d204ca51f4f1ef9450885079d
     - path: internal/mediafoundation/sys/encode.go
       input_hash: 19d25f22ffa23369663a8e6adc38dfd22b169295c4e6f58bbf4917d9cb31c6db
   mf-layout-check-m3:
@@ -462,7 +462,7 @@ verification:
     - path: internal/mediafoundation/sys/d3d11.go
       input_hash: 8fa889aa62aa62e4a9e31790bac54ea00cf2ac6856a6d66cecaef6f9df837e66
     - path: internal/mediafoundation/sys/guid.go
-      input_hash: 941ba5008645e8c4f0479ac30d0820b5992ddf60ec207678811342a99d4d94b8
+      input_hash: 4626a666e896acb922fa25825f3960cccb0190dc6a84d6a793bd4991869f9766
     - path: internal/mediafoundation/sys/encode.go
       input_hash: 19d25f22ffa23369663a8e6adc38dfd22b169295c4e6f58bbf4917d9cb31c6db
   mf-unit-tests-m3:
@@ -484,25 +484,25 @@ verification:
         input packing, frame validation and keyframe parameter-set prepending pass on macOS 2026-10-09.
     basis:
     - path: internal/mediafoundation/frame.go
-      input_hash: 5a0a634831f23df94d5915330f730ccff8e0770a7c9a0178d658ed050685004b
+      input_hash: f2b07a8a6f7bfe9c868cc784fc48eacf9996fe790c66a39ee3c36f14d4055294
     - path: internal/mediafoundation/time.go
       input_hash: f4d13d07737244f174bdc02be2eb6a89d771cd47960f6b18eee246ed4a7962e9
     - path: internal/mediafoundation/paramsets.go
-      input_hash: e9d34c3fdab73a10936e6fa14246bfd979f2f6df16806b97330eb8dc74b0bcab
-    - path: encoding/annexb/paramsets.go
-      input_hash: eae94a52d8bb18a2b5e60cc93e6058f18930debfda2bc0a920c29fa57f1ec9ae
+      input_hash: 4306fbf65e77f432e511a30628d6fa02c3486d7742c5d756039cc7f38e5ce50c
+    - path: mediaformat/annexb/paramsets.go
+      input_hash: fde0bfd93db793d06bf3cf4205f31dd6f6045382fbbbad2695c0e2cc7511537f
     - path: internal/mediafoundation/frame_test.go
       input_hash: d0b9181922a077738b8fa5dc937714ce739f342790ce27cc2a895e6282d7b123
     - path: internal/mediafoundation/paramsets_test.go
-      input_hash: 82cb51f5ade86e86da0cb863d5db49ef365afca3cce9ef85a1ad8a87a1f4d6f5
+      input_hash: 05ae299a47e8a16a32f995c8df4cd6e3568dfcadb3ed183983166edc7e56dee7
     - path: internal/mediafoundation/time_test.go
       input_hash: c3e02c0b20100e81ff78275c5a2cff02977d76d0d9c45d7070d056a6592ab178
-    - path: encoding/annexb/paramsets_test.go
-      input_hash: 22d3bd18c13bfb758daf222d8fdf3cd9938f65d31919a88ff9faf02ad23705fe
+    - path: mediaformat/annexb/paramsets_test.go
+      input_hash: 39daef7025a5a5f75463dab917a9630ec759a9bbe699d00fb0bd9bbe5aee6701
     - path: internal/mediafoundation/encodeutil.go
-      input_hash: 1815e81c9589a5b1ba012bb7a4cb6fd1342671fa648a2e7371d414dbd9badb8b
+      input_hash: c8539823c97402895774534c6ff5efe9148bdabba51f4fe03596056ddf5988c8
     - path: internal/mediafoundation/encodeutil_test.go
-      input_hash: 24ea374200a61af9e90c6001cae4c3102390c047b7d889bc93e26c0d0282b211
+      input_hash: c4492ad9da4ec95a1994b9b2dd2995e01c50bae0081c7a198eb552ab2745db96
   audiomf-cross-build:
     state: passed
     method: static
@@ -513,19 +513,19 @@ verification:
     test: scripts/crossbuild.sh; GOOS=windows GOARCH=amd64 go vet . ./internal/mediafoundation/... (and
       arm64)
     evidence:
-      path: internal/mediafoundation/audio.go
+      path: audiocodec/internal/mediafoundation/audio.go
       note: 2026-10-14 on macOS; both architectures build and vet clean
     basis:
-    - path: internal/mediafoundation/audio.go
-      input_hash: fac99ab704d4114a7e5581c6d7f5592f2d666acf8bb6d705c05b241b33a29912
-    - path: internal/mediafoundation/audiodecoder.go
-      input_hash: b75c6c630dea2a4046fe4ce6ffd98975ffd4c391b8b561acf907ff74530fdef2
-    - path: internal/mediafoundation/audioencoder.go
-      input_hash: 8c2542c59b261d6467c1e256152f8718675270b769360309fc787048dfefc3f3
-    - path: internal/mediafoundation/sys/audio.go
+    - path: audiocodec/internal/mediafoundation/audio.go
+      input_hash: 684c03eae5282e23940771d9e27de2bb72c449fecdbf33b1bd0b0f626c4cc5bc
+    - path: audiocodec/internal/mediafoundation/audiodecoder.go
+      input_hash: 49c62ae8f6425ab68aaaef9fdacdd63194c4ab71f6b2426e8f17c6c4704284ed
+    - path: audiocodec/internal/mediafoundation/audioencoder.go
+      input_hash: aef42e3802e65844ca7d27be12079a0ffb77493aa2f559d900bf968f17f5e9c4
+    - path: audiocodec/internal/mediafoundation/sys/audio.go
       input_hash: 038db1a3951851faf5c71ce9ebc9b2ecf65edbcb4d993f9ddfaf63555186e0aa
     - path: backends_windows.go
-      input_hash: 95d5afa01916a2486f2a7d5c64759d2861ed93fc78d19f0070258822a9e6262e
+      input_hash: fbdaf75f054445747ac732b818763350786a656e2a1279e687ee9efc818a46ec
   audiomf-windows-run:
     state: not_run
     method: manual
@@ -535,7 +535,7 @@ verification:
       platform: windows
     test: go test -count=1 -run 'Audio|TestProbe' -v . on Windows with ffmpeg and ffprobe on the PATH
     evidence:
-      path: internal/mediafoundation/audiodecoder.go
+      path: audiocodec/internal/mediafoundation/audiodecoder.go
       note: 'no Windows machine was available. Open points a run has to settle: whether the AAC decoder
         returns the samples of every packet from the first one on (the frame queue assumes it), the encoder''s
         delay, whether HE-AAC comes out 962 samples late as with FFmpeg, the order of SetOutputType and
@@ -548,15 +548,15 @@ verification:
       platform: windows
     test: go test -count=1 -run LongFrame ./internal/mediafoundation on Windows
     evidence:
-      path: internal/mediafoundation/audio_longframe_test.go
+      path: audiocodec/internal/mediafoundation/audio_longframe_test.go
       note: 'written 2026-10-16, compiled for windows/amd64 and windows/arm64 only; no Windows machine was available'
     basis:
-    - path: internal/mediafoundation/audioencoder.go
-      input_hash: 8c2542c59b261d6467c1e256152f8718675270b769360309fc787048dfefc3f3
-    - path: internal/mediafoundation/audio_longframe_test.go
-      input_hash: 578c0cba236f768cb9185d389fc19f83bf31ae18b35866a4bbc41f44d9343fb6
-    - path: internal/testutil/longframe.go
-      input_hash: fa710ae2501ad987fa3430c72a0ef8ba856586b832e90359ef36f758cc4d2dfe
+    - path: audiocodec/internal/mediafoundation/audioencoder.go
+      input_hash: aef42e3802e65844ca7d27be12079a0ffb77493aa2f559d900bf968f17f5e9c4
+    - path: audiocodec/internal/mediafoundation/audio_longframe_test.go
+      input_hash: e93d2bfaafeff205e20a96975aaf31a83f3ff053a088651bd413f36dd7d1ea53
+    - path: audiocodec/internal/testutil/longframe.go
+      input_hash: 521805ec04a3841c0886c6bfbe61b6e382073b53e4fc9674c557fcda676a10fd
 open_questions:
   mf-hardware-verification:
     text: Partly answered 2026-10-16 - on Intel integrated graphics HEVC decode, H.264 encode through

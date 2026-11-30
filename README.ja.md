@@ -5,12 +5,14 @@
 ![Ebitengine のゲームから録画した花火と、ハードウェアでデコードした同梱の滝の動画](docs/thumbnail.jpg)
 
 Go から GPU のハードウェアで動画（H.264、HEVC、AV1）をデコード・エンコードする
-ライブラリです。**cgo は不要**で、OS が持つ音声コーデック（AAC、Opus）も同じ API
-で扱えます。macOS、iOS、Android、Linux、Windows、ブラウザを 1 つのモジュールで
+ライブラリです。**cgo は不要**で、macOS、iOS、Android、Linux、Windows、ブラウザを
 サポートします。各プラットフォームのコーデックエンジン（VideoToolbox、MediaCodec、
 VA-API、Intel VPL、NVDEC/NVENC、Media Foundation、WebCodecs）を実行時に読み込む
 ため、`CGO_ENABLED=0 go build` でビルドでき、1 台のマシンから全ターゲットへ
-クロスコンパイルできます。
+クロスコンパイルできます。同じリポジトリに、それだけでも使える小さなモジュールが
+2 つあります。[`mediaformat`](mediaformat) はファイル（MP4、WebM、Ogg、ADTS、IVF）
+の分解と組み立てを Go だけで行い、[`audiocodec`](audiocodec) は OS の音声コーデックで
+AAC と Opus をデコード・エンコードします。
 
 <sub>上の画像もこのライブラリで作っています。花火は Ebitengine のゲーム画面を
 `capture` で録画したもので、両方のフレームは AMD Radeon 890M 上で
@@ -56,7 +58,7 @@ AV1 のデコードには AV1 デコーダを持つ GPU（Apple M3、Radeon RX 6
 Tiger Lake、GeForce RTX 30 以降）が必要です。AV1 のエンコードは今のところ
 VA-API だけが対応しています。Apple Silicon には AV1 エンコーダがありません。
 
-**音声**（OS のソフトウェアコーデック）
+**音声**（OS のソフトウェアコーデック、モジュール [`audiocodec`](audiocodec)）
 
 | プラットフォーム | バックエンド | AAC デコード | AAC エンコード | Opus デコード | Opus エンコード |
 | --- | --- | :-: | :-: | :-: | :-: |
@@ -191,8 +193,10 @@ _, err := hwmediacodec.CopyFrames(ctx, out, hwmediacodec.NewDecodeReader(dec, sr
 err = out.Flush(ctx)
 ```
 
-- コンテナ: MP4/MOV（`mediacontainer/mp4`、fMP4 セグメントも可）、AV1 + Opus の
-  WebM（`mediacontainer/webm`）、IVF、ADTS（`.aac`）、生の Annex-B。
+- コンテナ（モジュール `mediaformat`、Go だけで依存なし）: MP4/MOV/M4A
+  （`mediaformat/mp4`、fMP4 セグメントも可）、AV1 + Opus の WebM
+  （`mediaformat/webm`）、Ogg Opus（`mediaformat/ogg`）、IVF、ADTS（`.aac`）、
+  生の Annex-B（`mediaformat/annexb`）。
   画像: HEIC と AVIF を標準の `image` パッケージ経由で扱えます
   （`image/heif`、`image/avif`）。
 - ライブラリが扱うのはフレームとサンプルまでです。拡大縮小、リサンプリング、
@@ -219,24 +223,32 @@ err = out.Flush(ctx)
 
 | インポートパス | 内容 |
 | --- | --- |
-| `github.com/shibukawa/hwmediacodec` | コーデック API: `Probe`、`NewDecoder`、`NewEncoder`、`NewAudioDecoder`、`NewAudioEncoder`、パケットとフレーム |
-| `.../encoding/annexb` | H.264/HEVC の Annex-B バイトストリーム: NAL ユニットとアクセスユニットへの分割、NAL ユニットの種別判定 |
-| `.../encoding/adts` | ADTS 形式の AAC（`.aac` ファイル）のリーダーとライター |
-| `.../mediacontainer/mp4` | MP4/MOV のデマルチプレクサとマルチプレクサ（動画、AAC と Opus の音声）、fMP4 セグメンタ |
-| `.../mediacontainer/webm` | AV1 動画と Opus 音声の WebM デマルチプレクサとマルチプレクサ |
-| `.../mediacontainer/ivf` | IVF（AV1）のリーダーとライター |
+| `github.com/shibukawa/hwmediacodec` | 動画のコーデック API: `Probe`、`NewDecoder`、`NewEncoder`、パケットとフレーム |
 | `.../image/heif` | HEIC 静止画（HEVC）。標準の `image` パッケージに登録されます |
 | `.../image/avif` | AVIF 静止画（AV1）。標準の `image` パッケージに登録されます |
-| `.../net/hls` | fMP4 セグメントを配信するライブ HLS のプレイリストと HTTP ハンドラ |
-| `.../playback` | 時計に合わせたストリーム再生: バックグラウンドデコード、ペース調整、シーク、ループ |
-| `.../capture` | 描画結果（Ebitengine の画面など）をエンコーダで録画して出力先へ送る |
+| `.../net/hls` | fMP4 セグメントによるライブ HLS のプレイリストと HTTP ハンドラ |
+| `.../playback` | 時計に合わせたストリーム再生: バックグラウンドのデコード、ペース配分、シーク、ループ |
+| `.../capture` | 描画内容（Ebitengine の画面など）をエンコーダ経由で録画 |
+| `.../mediaformat` | 別モジュール（Go だけ、依存なし）: コーデック名、パケット、音声ストリームの情報 |
+| `.../mediaformat/mp4` | MP4/MOV/M4A のデマルチプレクサとマルチプレクサ（H.264・HEVC・AV1 の動画、AAC と Opus の音声）、fMP4 セグメンタ |
+| `.../mediaformat/webm` | AV1 動画と Opus 音声の WebM デマルチプレクサとマルチプレクサ |
+| `.../mediaformat/ogg` | Ogg Opus（`.opus`）のリーダーとライター |
+| `.../mediaformat/adts`、`.../mediaformat/ivf` | ADTS 形式の AAC（`.aac` ファイル）、IVF（AV1） |
+| `.../mediaformat/annexb` | H.264/HEVC の Annex-B バイトストリーム: NAL ユニットとアクセスユニットへの分割、NAL ユニットの種別判定 |
+| `.../mediaformat/aac`、`.../mediaformat/opus` | AudioSpecificConfig、esds、ADTS ヘッダー / OpusHead とパケット長 |
+| `.../audiocodec` | 別モジュール: OS のコーデックによる AAC と Opus のデコード・エンコード（purego、`x/sys`） |
 | `.../net/webrtc` | 別モジュール: H.264 / HEVC のストリームを WebRTC（pion）でブラウザへ配信 |
 | `.../ebitenvideo` | 別モジュール: フレームを `*ebiten.Image` に出す `playback` |
 | `.../cmd/hwmediacodec` | 別モジュール: コマンドラインツールとマシンチェック |
 | `.../examples` | 別モジュール: 完成したプログラム集（変換、サムネイル、録画、HLS と WebRTC のサーバー、プレイヤー、モバイルアプリ）。[examples/README.md](examples/README.md) を参照 |
 
-コアモジュールの依存は purego、`golang.org/x/sys`、MP4 と画像のパッケージ用の
-[mp4ff](https://github.com/Eyevinn/mp4ff) だけで、いずれも pure Go です。
+`mediaformat` は標準ライブラリ以外に依存せず、`audiocodec` の依存は purego と
+`golang.org/x/sys` だけです。`hwmediacodec.Packet` と `Codec` は `mediaformat` の
+型そのもので、`audiocodec.Packet` と `Format` は `mediaformat.Packet` と
+`AudioFormat` と同じフィールドを持つので、型変換（`audiocodec.Packet(p)`）だけで
+モジュール間を行き来できます。コアモジュールの依存は purego、`golang.org/x/sys`、
+この 2 モジュール、画像のパッケージ用の [mp4ff](https://github.com/Eyevinn/mp4ff)
+で、いずれも pure Go です。
 Ebitengine と pion は別モジュールからのみ読み込まれます。Go 1.27 以降が
 必要です。
 

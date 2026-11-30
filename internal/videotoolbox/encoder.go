@@ -12,9 +12,9 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/videotoolbox/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // Encoders are reached from the VideoToolbox output callback through a small
@@ -217,7 +217,7 @@ func (e *encoder) createSession() error {
 	if cfg.Profile != codec.ProfileDefault {
 		level, ok := vtProfile(cfg.Codec, cfg.Profile)
 		if !ok {
-			return e.unsupported("profile " + cfg.Profile.String() + " is not defined for " + cfg.Codec.String())
+			return e.unsupported("profile " + cfg.Profile.String() + " is not defined for " + cfg.Codec)
 		}
 		if err := e.setProperty("ProfileLevel", sys.KVTProfileLevel, level, false); err != nil {
 			return err

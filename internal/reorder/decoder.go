@@ -4,8 +4,8 @@ import (
 	"context"
 	"io"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // Decoder wraps a decode-order backend decoder and returns its frames in
@@ -40,6 +40,9 @@ func (d *Decoder) Send(ctx context.Context, p codec.Packet) error {
 	}
 	nals := annexb.Split(p.Data)
 	if len(nals) == 0 {
+		if o, ok := d.inner.(codec.OrderSetter); ok {
+			o.SetPacketOrder(codec.Order{})
+		}
 		if err := d.inner.Send(ctx, p); err != nil {
 			return err // the backend reports ErrInvalidData
 		}
@@ -55,7 +58,9 @@ func (d *Decoder) Send(ctx context.Context, p codec.Packet) error {
 		d.drained = false
 		return nil
 	}
-	codec.SetPacketOrder(&p, order)
+	if o, ok := d.inner.(codec.OrderSetter); ok {
+		o.SetPacketOrder(order)
+	}
 	if err := d.inner.Send(ctx, p); err != nil {
 		return err
 	}

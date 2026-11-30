@@ -162,7 +162,7 @@ func (e *encoder) format(colorFormat int32) (uintptr, error) {
 		profile, level, ok := profileLevel(cfg.Codec, cfg.Profile, cfg.Width, cfg.Height)
 		if !ok {
 			sys.AMediaFormat_delete(f)
-			return 0, unsupportedEnc(cfg.Codec, "profile "+cfg.Profile.String()+" is not defined for "+cfg.Codec.String())
+			return 0, unsupportedEnc(cfg.Codec, "profile "+cfg.Profile.String()+" is not defined for "+cfg.Codec)
 		}
 		sys.AMediaFormat_setInt32(f, sys.KeyProfile, profile)
 		sys.AMediaFormat_setInt32(f, sys.KeyLevel, level)

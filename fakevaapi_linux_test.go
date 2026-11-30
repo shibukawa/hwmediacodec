@@ -23,11 +23,11 @@ import (
 	"testing"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
 	"github.com/shibukawa/hwmediacodec/internal/hevc"
 	"github.com/shibukawa/hwmediacodec/internal/pixconv"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // requireFakeVAAPI skips unless the process runs against the fake driver,
@@ -112,7 +112,7 @@ func TestFakeVAAPIProbe(t *testing.T) {
 		if c.Backend != "vaapi" || !c.Hardware || c.MaxWidth != 4096 {
 			t.Errorf("unexpected capability %+v", c)
 		}
-		found[c.Codec.String()+"/"+c.Direction.String()] = true
+		found[c.Codec+"/"+c.Direction.String()] = true
 	}
 	if found["av1/encode"] {
 		t.Error("Probe reports av1/encode, which the driver does not offer")
@@ -252,7 +252,7 @@ func TestFakeVAAPIDecode(t *testing.T) {
 			}
 			maxRefs := 0
 			for _, l := range log {
-				if l["codec"] != s.codec.String() {
+				if l["codec"] != s.codec {
 					t.Fatalf("the driver saw codec %q", l["codec"])
 				}
 				maxRefs = max(maxRefs, logInt(t, l, "refs"))
@@ -290,7 +290,7 @@ func TestFakeVAAPIDecodeRGB(t *testing.T) {
 			return frames
 		}
 		for _, f := range []hwmediacodec.PixelFormat{hwmediacodec.RGBA, hwmediacodec.BGRA} {
-			t.Run(s.codec.String()+"/"+f.String(), func(t *testing.T) {
+			t.Run(s.codec+"/"+f.String(), func(t *testing.T) {
 				requireFakeVAAPI(t)
 				nv12 := decode(t, hwmediacodec.NV12)
 				rgb := decode(t, f)
@@ -317,7 +317,7 @@ func TestFakeVAAPIDecodeRGB(t *testing.T) {
 // and decoding resumes at the keyframe after a flush.
 func TestFakeVAAPIDecodeSequenceChange(t *testing.T) {
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			requireFakeVAAPI(t)
 			s1 := testutil.GenerateStreamBFrames(t, c, 320, 240, 30, 2)
 			s2 := testutil.GenerateStreamBFrames(t, c, 160, 120, 30, 2)
@@ -438,7 +438,7 @@ func TestFakeVAAPIEncode(t *testing.T) {
 		{"vbr", 1280, 720, []hwmediacodec.EncoderOption{hwmediacodec.WithBitrate(3_000_000)}, 0x4, 6_000_000, 26},
 	} {
 		for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC} {
-			t.Run(c.String()+"/"+tc.name, func(t *testing.T) {
+			t.Run(c+"/"+tc.name, func(t *testing.T) {
 				requireFakeVAAPI(t)
 				opts := append([]hwmediacodec.EncoderOption{hwmediacodec.WithFrameRate(30), hwmediacodec.WithKeyframeInterval(gop)}, tc.opts...)
 				enc, err := hwmediacodec.NewEncoder(context.Background(), c, tc.w, tc.h, opts...)
@@ -500,7 +500,7 @@ func TestFakeVAAPIEncode(t *testing.T) {
 							t.Errorf("picture %d: the driver saw %s=%d, want %d (line %v)", k, key, got, v, l)
 						}
 					}
-					if l["codec"] != c.String() {
+					if l["codec"] != c {
 						t.Errorf("picture %d: codec %q", k, l["codec"])
 					}
 					sinceIDR++
@@ -528,7 +528,7 @@ func TestFakeVAAPIEncodeRGB(t *testing.T) {
 	const wantSum = width*height*63 + width/2*height/2*(102+240)
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC} {
 		for _, f := range []hwmediacodec.PixelFormat{hwmediacodec.RGBA, hwmediacodec.BGRA} {
-			t.Run(c.String()+"/"+f.String(), func(t *testing.T) {
+			t.Run(c+"/"+f.String(), func(t *testing.T) {
 				requireFakeVAAPI(t)
 				ctx := context.Background()
 				enc, err := hwmediacodec.NewEncoder(ctx, c, width, height, hwmediacodec.WithFrameRate(30), hwmediacodec.WithInputFormat(f))
@@ -711,7 +711,7 @@ func (discardSurfaces) Release(*h264.Picture)  {}
 // feeds a decoder's frames to an encoder, the batch transcode path.
 func TestFakeVAAPIEncodeFlushAndTranscode(t *testing.T) {
 	for _, c := range []hwmediacodec.Codec{hwmediacodec.H264, hwmediacodec.HEVC} {
-		t.Run(c.String(), func(t *testing.T) {
+		t.Run(c, func(t *testing.T) {
 			requireFakeVAAPI(t)
 			ctx := context.Background()
 			const w, h = 320, 240

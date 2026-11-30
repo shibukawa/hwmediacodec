@@ -10,12 +10,12 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/av1"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
 	"github.com/shibukawa/hwmediacodec/internal/hevc"
 	"github.com/shibukawa/hwmediacodec/internal/mediacodec/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // inflightFrame is what a decode call records about its input packet.
@@ -25,6 +25,7 @@ type inflightFrame struct {
 }
 
 type decoder struct {
+	codec.OrderHolder
 	mu   sync.Mutex
 	cfg  codec.DecoderConfig
 	mime string
@@ -167,7 +168,7 @@ func (d *decoder) Send(ctx context.Context, p codec.Packet) error {
 			return err
 		}
 	}
-	if err := d.queue(ctx, data, p.PTS, codec.PacketOrder(p)); err != nil {
+	if err := d.queue(ctx, data, p.PTS, d.PacketOrder()); err != nil {
 		return err
 	}
 	d.waitKeyframe = false

@@ -8,10 +8,10 @@ package reorder
 import (
 	"maps"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
 	"github.com/shibukawa/hwmediacodec/internal/hevc"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // Tracker follows one elementary stream in decode order and assigns a

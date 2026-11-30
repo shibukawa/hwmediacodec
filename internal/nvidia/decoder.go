@@ -9,10 +9,10 @@ import (
 	"sync"
 
 	"github.com/ebitengine/purego"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/av1"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/nvidia/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // extraSurfaces is added to the parser's minimum decode surface count. The
@@ -36,6 +36,7 @@ const maxPendingFrames = 8
 // (show_existing_frame), so pictures are copied in the display callback
 // instead, which the parser raises once per shown frame.
 type decoder struct {
+	codec.OrderHolder
 	mu        sync.Mutex
 	cfg       codec.DecoderConfig
 	dev       *device
@@ -279,7 +280,7 @@ func (d *decoder) parse(p codec.Packet, data []byte, complete bool) error {
 				return err
 			}
 		}
-		d.curPTS, d.curOrder = p.PTS, codec.PacketOrder(p)
+		d.curPTS, d.curOrder = p.PTS, d.PacketOrder()
 		pkt := sys.SourceDataPacket{PayloadSize: sys.ULong(len(data)), Payload: &data[0]}
 		if d.cfg.Codec == codec.AV1 {
 			// The timestamp travels through the parser to the display

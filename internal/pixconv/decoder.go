@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/av1"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
 	"github.com/shibukawa/hwmediacodec/internal/hevc"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // matrixUnspecified is matrix_coeffs 2: the stream does not name a matrix.

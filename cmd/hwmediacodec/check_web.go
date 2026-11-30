@@ -69,7 +69,7 @@ const webW, webH, webFPS = 640, 360, 30
 func startWeb(r *checker.Report, addr string, codecs []hwmediacodec.Codec) (*web, error) {
 	w := &web{r: r, answered: map[string]bool{}}
 	for _, c := range codecs {
-		s := &stream{codec: c, key: strings.ToLower(c.String()), backend: r.Backend(c, hwmediacodec.Encode), rows: map[string]*rows{}}
+		s := &stream{codec: c, key: strings.ToLower(c), backend: r.Backend(c, hwmediacodec.Encode), rows: map[string]*rows{}}
 		s.first = &rows{received: r.Add("WebRTC", s.name("stream received by", "the browser"))}
 		received := s.first.received
 		bc, err := webrtc.NewCodecBroadcaster(c, webFPS, nil, func() {

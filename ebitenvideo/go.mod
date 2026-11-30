@@ -7,6 +7,8 @@ toolchain go1.27.2
 require (
 	github.com/hajimehoshi/ebiten/v2 v2.10.4
 	github.com/shibukawa/hwmediacodec v0.5.2
+	github.com/shibukawa/hwmediacodec/audiocodec v0.1.0
+	github.com/shibukawa/hwmediacodec/mediaformat v0.1.0
 )
 
 require (

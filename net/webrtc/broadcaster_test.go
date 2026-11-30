@@ -20,9 +20,9 @@ import (
 	"github.com/pion/webrtc/v4/pkg/media/samplebuilder"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/mediatest"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 	"github.com/shibukawa/hwmediacodec/net/webrtc"
 )
 

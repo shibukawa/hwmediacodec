@@ -355,7 +355,7 @@ func (Backend) NewDecoder(ctx context.Context, cfg codec.DecoderConfig) (codec.D
 	}
 	if !dev.supportsProfile(info.profile) {
 		dev.release()
-		return nil, unsupported(cfg.Codec, "the graphics device reports no DXVA decoder profile for "+cfg.Codec.String()+" with NV12 output")
+		return nil, unsupported(cfg.Codec, "the graphics device reports no DXVA decoder profile for "+cfg.Codec+" with NV12 output")
 	}
 	if err := dev.createManager(); err != nil {
 		dev.release()
@@ -388,7 +388,7 @@ func openTransform(dev *d3dDevice, c codec.Codec, info codecInfo) (*sys.IMFTrans
 	}
 	defer releaseCandidates(cands)
 	if len(cands) == 0 {
-		return nil, "", unsupported(c, "no Media Foundation decoder is registered for "+c.String()+extensionHint(c))
+		return nil, "", unsupported(c, "no Media Foundation decoder is registered for "+c+extensionHint(c))
 	}
 	var reasons []string
 	for _, cand := range cands {
@@ -472,9 +472,9 @@ func (Backend) NewEncoder(ctx context.Context, cfg codec.EncoderConfig) (codec.E
 	}
 	if len(cands) == 0 {
 		if cfg.AllowSoftware {
-			return nil, unsupportedEnc(cfg.Codec, "no encoder MFT is registered for "+cfg.Codec.String())
+			return nil, unsupportedEnc(cfg.Codec, "no encoder MFT is registered for "+cfg.Codec)
 		}
-		return nil, unsupportedEnc(cfg.Codec, "the graphics driver registers no hardware encoder MFT for "+cfg.Codec.String()+" (use WithSoftwareFallback to allow the Microsoft software encoder)")
+		return nil, unsupportedEnc(cfg.Codec, "the graphics driver registers no hardware encoder MFT for "+cfg.Codec+" (use WithSoftwareFallback to allow the Microsoft software encoder)")
 	}
 	defer releaseCandidates(cands)
 	var reasons []string

@@ -11,8 +11,10 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 )
 
 // These tests read an AudioStream the way an audio device does and check
@@ -39,10 +41,10 @@ func audioTrack(t *testing.T, pcm []int16, sampleRate, channels int, args ...str
 
 // openStream makes the stream of a source and starts it, or skips the
 // test on a platform without a decoder for it.
-func openStream(t *testing.T, src AudioSource, format hwmediacodec.SampleFormat, channels int, loop bool, length time.Duration) *AudioStream {
+func openStream(t *testing.T, src AudioSource, format audiocodec.SampleFormat, channels int, loop bool, length time.Duration) *AudioStream {
 	t.Helper()
 	s, err := newAudioStream(src, format, channels, loop)
-	if errors.Is(err, hwmediacodec.ErrUnsupported) {
+	if errors.Is(err, audiocodec.ErrUnsupported) {
 		t.Skipf("no audio decoder on this platform: %v", err)
 	}
 	if err != nil {
@@ -74,7 +76,7 @@ func readSamples(t *testing.T, s *AudioStream, n int) []int16 {
 	}
 	out := make([]int16, n*s.channels)
 	for i := range out {
-		if s.format == hwmediacodec.F32 {
+		if s.format == audiocodec.F32 {
 			v := math.Float32frombits(binary.LittleEndian.Uint32(buf[i*4:]))
 			out[i] = int16(max(-32768, min(32767, math.Round(float64(v)*32768))))
 		} else {
@@ -117,8 +119,8 @@ func silent(s []int16) bool {
 func TestAudioStreamTimeLine(t *testing.T) {
 	const rate, channels = 48000, 2
 	pcm := testutil.AudioSignal(rate, channels, rate*2)
-	s := openStream(t, audioTrack(t, pcm, rate, channels), hwmediacodec.F32, 0, false, 2500*time.Millisecond)
-	if s.SampleRate() != rate || s.Channels() != channels || s.Format() != hwmediacodec.F32 || s.BytesPerSecond() != rate*channels*4 {
+	s := openStream(t, audioTrack(t, pcm, rate, channels), audiocodec.F32, 0, false, 2500*time.Millisecond)
+	if s.SampleRate() != rate || s.Channels() != channels || s.Format() != audiocodec.F32 || s.BytesPerSecond() != rate*channels*4 {
 		t.Fatalf("stream: %d Hz, %d channels, %s, %d bytes per second", s.SampleRate(), s.Channels(), s.Format(), s.BytesPerSecond())
 	}
 	if at, err := s.Seek(0, io.SeekCurrent); at != 0 || err != nil {
@@ -167,7 +169,7 @@ func TestAudioStreamLoops(t *testing.T) {
 	const pass = rate*3/2 + 100 // samples: the track's 1.5 s and a little
 	pcm := testutil.AudioSignal(rate, channels, rate*3/2-4800)
 	length := time.Duration(pass) * time.Second / rate
-	s := openStream(t, audioTrack(t, pcm, rate, channels), hwmediacodec.S16, 0, true, length)
+	s := openStream(t, audioTrack(t, pcm, rate, channels), audiocodec.S16, 0, true, length)
 	all := readSamples(t, s, pass*3)
 	for k := 0; k < 3; k++ {
 		one := all[k*pass*channels : (k+1)*pass*channels]
@@ -188,7 +190,7 @@ func TestAudioStreamLoops(t *testing.T) {
 func TestAudioStreamChannels(t *testing.T) {
 	const rate = 44100
 	pcm := testutil.AudioSignal(rate, 1, rate)
-	s := openStream(t, audioTrack(t, pcm, rate, 1), hwmediacodec.S16, 2, false, time.Second)
+	s := openStream(t, audioTrack(t, pcm, rate, 1), audiocodec.S16, 2, false, time.Second)
 	if s.Channels() != 2 || s.SampleRate() != rate {
 		t.Fatalf("stream: %d Hz, %d channels", s.SampleRate(), s.Channels())
 	}
@@ -215,7 +217,7 @@ func TestAudioStreamChannels(t *testing.T) {
 		{5, [][2]float32{{side, 0}, {0, side}, {other, other}, {other, 0}, {0, other}}},
 		{6, [][2]float32{{side, 0}, {0, side}, {other, other}, {0, 0}, {other, 0}, {0, other}}},
 	} {
-		mix := &AudioStream{format: hwmediacodec.F32, channels: 2, srcChannels: c.from, frameBytes: 8}
+		mix := &AudioStream{format: audiocodec.F32, channels: 2, srcChannels: c.from, frameBytes: 8}
 		in := make([]float32, c.from*c.from)
 		for ch := range c.from {
 			in[ch*c.from+ch] = 1
@@ -235,13 +237,13 @@ func TestAudioStreamChannels(t *testing.T) {
 		}
 		// To mono: the mean of the two sides, here of the first channel
 		// at full scale.
-		mono := &AudioStream{format: hwmediacodec.S16, channels: 1, srcChannels: c.from, frameBytes: 2}
+		mono := &AudioStream{format: audiocodec.S16, channels: 1, srcChannels: c.from, frameBytes: 2}
 		want := int16(min(32767, math.Round(float64(c.want[0][0]+c.want[0][1])/2*32768)))
 		if v := int16(binary.LittleEndian.Uint16(mono.convert(in[:c.from]))); v != want {
 			t.Errorf("%d channels to mono: the first channel at full scale gives %d, want %d", c.from, v, want)
 		}
 	}
-	if _, err := newAudioStream(audioTrack(t, pcm, rate, 1), hwmediacodec.F32, 6, false); err == nil {
+	if _, err := newAudioStream(audioTrack(t, pcm, rate, 1), audiocodec.F32, 6, false); err == nil {
 		t.Error("a mono track was accepted for a stream of six channels")
 	}
 }
@@ -249,8 +251,8 @@ func TestAudioStreamChannels(t *testing.T) {
 // TestAudioStreamWithoutDecoder: a track no decoder takes gives no stream
 // and an error that says so, which Player.AudioErr hands on.
 func TestAudioStreamWithoutDecoder(t *testing.T) {
-	stream, err := newAudioStream(noDecoderSource{}, hwmediacodec.F32, 0, false)
-	if stream != nil || !errors.Is(err, hwmediacodec.ErrUnsupported) {
+	stream, err := newAudioStream(noDecoderSource{}, audiocodec.F32, 0, false)
+	if stream != nil || !errors.Is(err, audiocodec.ErrUnsupported) {
 		t.Fatalf("a stream for a video codec: %v, %v", stream, err)
 	}
 }
@@ -263,6 +265,6 @@ func (noDecoderSource) TimeScale() int32          { return 48000 }
 func (noDecoderSource) ReadPacket() (hwmediacodec.Packet, error) {
 	return hwmediacodec.Packet{}, io.EOF
 }
-func (noDecoderSource) Format() hwmediacodec.AudioFormat {
-	return hwmediacodec.AudioFormat{Codec: hwmediacodec.H264, SampleRate: 48000, Channels: 2}
+func (noDecoderSource) Format() mediaformat.AudioFormat {
+	return mediaformat.AudioFormat{Codec: hwmediacodec.H264, SampleRate: 48000, Channels: 2}
 }

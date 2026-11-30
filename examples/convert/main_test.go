@@ -44,7 +44,7 @@ func TestConvert(t *testing.T) {
 			mediatest.CheckDecodes(t, out)
 
 			vs, vo := mediatest.VideoStream(t, src), mediatest.VideoStream(t, out)
-			if vo.CodecName != c.opts.codec.String() {
+			if vo.CodecName != c.opts.codec {
 				t.Errorf("output codec %s, want %s", vo.CodecName, c.opts.codec)
 			}
 			if vo.FrameCount() != vs.FrameCount() {

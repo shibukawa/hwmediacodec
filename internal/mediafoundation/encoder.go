@@ -11,10 +11,10 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/hevc"
 	"github.com/shibukawa/hwmediacodec/internal/mediafoundation/sys"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // maxPendingPackets bounds the packets held for Receive; Send reports
@@ -351,7 +351,7 @@ func (e *encoder) mfProfile() (uint32, bool, error) {
 			return sys.EAVEncH265VProfile_Main_420_8, true, nil
 		}
 	}
-	return 0, false, e.unsupported("profile " + e.cfg.Profile.String() + " is not defined for " + e.cfg.Codec.String())
+	return 0, false, e.unsupported("profile " + e.cfg.Profile.String() + " is not defined for " + e.cfg.Codec)
 }
 
 func (e *encoder) setInputType() error {

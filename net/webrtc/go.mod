@@ -9,6 +9,7 @@ require (
 	github.com/pion/rtp v1.10.5
 	github.com/pion/webrtc/v4 v4.2.23
 	github.com/shibukawa/hwmediacodec v0.5.2
+	github.com/shibukawa/hwmediacodec/mediaformat v0.1.0
 )
 
 require (

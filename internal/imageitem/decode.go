@@ -14,8 +14,8 @@ import (
 	"github.com/Eyevinn/mp4ff/hevc"
 
 	"github.com/shibukawa/hwmediacodec"
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	hevcps "github.com/shibukawa/hwmediacodec/internal/hevc"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 // Info describes a decoded file.
@@ -244,7 +244,7 @@ func genericLimits() Limits {
 }
 
 func decodeGeneric(r io.Reader) (image.Image, error) {
-	img, _, err := Decode(r, 0, genericLimits())
+	img, _, err := Decode(r, "", genericLimits())
 	if err != nil {
 		return nil, fmt.Errorf("heif: %w", err)
 	}
@@ -252,7 +252,7 @@ func decodeGeneric(r io.Reader) (image.Image, error) {
 }
 
 func decodeConfigGeneric(r io.Reader) (image.Config, error) {
-	cfg, err := DecodeConfig(r, 0, genericLimits())
+	cfg, err := DecodeConfig(r, "", genericLimits())
 	if err != nil {
 		return cfg, fmt.Errorf("heif: %w", err)
 	}
@@ -330,10 +330,10 @@ func decode(src source, only hwmediacodec.Codec, l Limits, opts []hwmediacodec.D
 	if err != nil {
 		return nil, nil, err
 	}
-	// The generic brands reach here with only == 0 and the limits of
+	// The generic brands reach here with only == "" and the limits of
 	// whichever package is linked; a package's own call always finds
 	// itself registered.
-	if only == 0 {
+	if only == "" {
 		if l, err = linked(d.info.Codec); err != nil {
 			return nil, nil, err
 		}
@@ -441,7 +441,7 @@ func (f *file) describe(only hwmediacodec.Codec) (*description, error) {
 			}
 		}
 	}
-	if only != 0 && info.Codec != only {
+	if only != "" && info.Codec != only {
 		return nil, wrongCodec(info.Codec, only)
 	}
 	info.Width, info.Height = w, h
@@ -885,17 +885,17 @@ func (it *item) ispe() (w, h int, ok bool) {
 func (f *file) packet(it *item) ([]byte, hwmediacodec.Codec, error) {
 	data, err := f.payload(it)
 	if err != nil {
-		return nil, 0, err
+		return nil, "", err
 	}
 	switch it.typ {
 	case "hvc1", "hev1":
 		cfg, ok := it.prop("hvcC")
 		if !ok {
-			return nil, 0, fmt.Errorf("item %d has no hvcC", it.id)
+			return nil, "", fmt.Errorf("item %d has no hvcC", it.id)
 		}
 		rec, err := hevc.DecodeHEVCDecConfRec(cfg)
 		if err != nil {
-			return nil, 0, fmt.Errorf("item %d hvcC: %w", it.id, err)
+			return nil, "", fmt.Errorf("item %d hvcC: %w", it.id, err)
 		}
 		out := make([]byte, 0, len(data)+256)
 		for _, arr := range rec.NaluArrays {
@@ -904,24 +904,24 @@ func (f *file) packet(it *item) ([]byte, hwmediacodec.Codec, error) {
 			}
 		}
 		if out, err = annexb.FromLengthPrefixed(out, data, int(rec.LengthSizeMinusOne)+1); err != nil {
-			return nil, 0, fmt.Errorf("item %d: %w", it.id, err)
+			return nil, "", fmt.Errorf("item %d: %w", it.id, err)
 		}
 		return out, hwmediacodec.HEVC, nil
 	case "av01":
 		if !hasSequenceHeader(data) {
 			cfg, ok := it.prop("av1C")
 			if !ok {
-				return nil, 0, fmt.Errorf("item %d has no av1C", it.id)
+				return nil, "", fmt.Errorf("item %d has no av1C", it.id)
 			}
 			rec, err := av1.DecodeAV1CodecConfRec(cfg)
 			if err != nil {
-				return nil, 0, fmt.Errorf("item %d av1C: %w", it.id, err)
+				return nil, "", fmt.Errorf("item %d av1C: %w", it.id, err)
 			}
 			data = append(append([]byte(nil), rec.ConfigOBUs...), data...)
 		}
 		return data, hwmediacodec.AV1, nil
 	}
-	return nil, 0, fmt.Errorf("item %d is a %q, not a coded picture", it.id, it.typ)
+	return nil, "", fmt.Errorf("item %d is a %q, not a coded picture", it.id, it.typ)
 }
 
 // itemReader hands the coded items to the decoder as packets, one
@@ -965,11 +965,11 @@ func (r *itemReader) ReadPacket() (hwmediacodec.Packet, error) {
 // place (or returns the single frame when place is nil).
 func (f *file) decodeCoded(items []*item, place func(i int, img *image.RGBA) error, opts []hwmediacodec.DecoderOption) (*image.RGBA, hwmediacodec.Codec, error) {
 	if len(items) == 0 {
-		return nil, 0, errors.New("nothing to decode")
+		return nil, "", errors.New("nothing to decode")
 	}
 	src := &itemReader{f: f, items: items}
 	if err := src.load(); err != nil {
-		return nil, 0, err
+		return nil, "", err
 	}
 	codec := src.codec
 	ctx := context.Background()
@@ -989,7 +989,7 @@ func (f *file) decodeCoded(items []*item, place func(i int, img *image.RGBA) err
 	}, opts...)
 	dec, err := hwmediacodec.NewDecoder(ctx, codec, all...)
 	if err != nil {
-		return nil, 0, err
+		return nil, "", err
 	}
 	defer dec.Close()
 
@@ -1002,7 +1002,7 @@ func (f *file) decodeCoded(items []*item, place func(i int, img *image.RGBA) err
 			break
 		}
 		if err != nil {
-			return nil, 0, fmt.Errorf("decode picture %d of %d: %w", got+1, len(items), err)
+			return nil, "", fmt.Errorf("decode picture %d of %d: %w", got+1, len(items), err)
 		}
 		var img *image.RGBA
 		if convert {
@@ -1012,17 +1012,17 @@ func (f *file) decodeCoded(items []*item, place func(i int, img *image.RGBA) err
 		}
 		fr.Release()
 		if err != nil {
-			return nil, 0, err
+			return nil, "", err
 		}
 		if place == nil {
 			single = img
 		} else if err := place(got, img); err != nil {
-			return nil, 0, err
+			return nil, "", err
 		}
 		got++
 	}
 	if got != len(items) {
-		return nil, 0, fmt.Errorf("decoded %d pictures for %d items", got, len(items))
+		return nil, "", fmt.Errorf("decoded %d pictures for %d items", got, len(items))
 	}
 	return single, codec, nil
 }

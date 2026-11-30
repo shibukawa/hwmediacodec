@@ -8,9 +8,9 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 func frame(pts int64, seq uint32, poc int32, reorder uint8, released *[]int64) *codec.Frame {
@@ -104,6 +104,7 @@ func equal[T comparable](a, b []T) bool {
 // fakeDecoder is a decode-order backend: every forwarded packet with a
 // picture becomes one frame carrying the packet's PTS and order.
 type fakeDecoder struct {
+	codec.OrderHolder
 	codec   codec.Codec
 	out     []*codec.Frame
 	flushed bool
@@ -127,7 +128,7 @@ func (d *fakeDecoder) Send(ctx context.Context, p codec.Packet) error {
 	}
 	d.sent++
 	f := &codec.Frame{PTS: p.PTS, Planes: [][]byte{{0}}}
-	codec.SetFrameOrder(f, codec.PacketOrder(p))
+	codec.SetFrameOrder(f, d.PacketOrder())
 	d.out = append(d.out, f)
 	return nil
 }
@@ -163,7 +164,7 @@ func TestDisplayOrderMatchesTimestamps(t *testing.T) {
 		{codec.HEVC, 0}, {codec.HEVC, 3}, {codec.HEVC, 6},
 	}
 	for _, c := range cases {
-		t.Run(c.codec.String()+"-bf"+string(rune('0'+c.bframes)), func(t *testing.T) {
+		t.Run(c.codec+"-bf"+string(rune('0'+c.bframes)), func(t *testing.T) {
 			const frames = 60
 			s, pts := testutil.GenerateStreamWithTimestamps(t, c.codec, 160, 120, frames, c.bframes)
 			want := make([]int64, frames)

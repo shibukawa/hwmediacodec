@@ -121,7 +121,7 @@ func (Backend) NewDecoder(ctx context.Context, cfg codec.DecoderConfig) (codec.D
 	if !found {
 		vendor := d.vendor
 		d.close()
-		return nil, unsupported(cfg.Codec, "the VA-API driver ("+vendor+") offers no "+cfg.Codec.String()+" decode entrypoint")
+		return nil, unsupported(cfg.Codec, "the VA-API driver ("+vendor+") offers no "+cfg.Codec+" decode entrypoint")
 	}
 	return newDecoder(cfg, d), nil
 }

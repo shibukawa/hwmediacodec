@@ -120,23 +120,23 @@ verification:
       gpu: apple-silicon
     test: TestVideoFileRecordsCapture (MP4), TestRecorderEncodes, TestRecorderDropsWhenBehind
     evidence:
-      path: mediacontainer/mp4/videofile_test.go
+      path: internal/containertest/mp4_videofile_test.go
       locator: TestVideoFileRecordsCapture
       note: Apple M3, macOS 26, ffmpeg 9.0.1; run 2026-10-09, re-run the same day after the recorder moved
         to the core module (milestone:capture-package)
     basis:
     - path: capture/recorder.go
-      input_hash: 9ea4412e002c32d958fb8ede16acda86b6ca56c316a9040672b20d66a2668589
+      input_hash: 2345544933a0179cb86f35b12f218f7be2565cc3e11f80d2fb9e52a6a6401037
     - path: packetio.go
-      input_hash: 2462de8f9f95372e69490ec28509ce4d158b2736c5a851f560471f1ee610087a
+      input_hash: 5e89676c5726bf40ef8246eaafa37cdcc410caae6971999a07e5def37f3a1b35
     - path: capture/recorder_test.go
       input_hash: 06d68707ed9d14805a7fbc92755794db99ad5b8eca29e142a4238261e99da54c
-    - path: mediacontainer/mp4/videofile.go
-      input_hash: ee6fdd1d8ee49fd15ee36e920a7d0e32e34e326adbd002a9e22c9720ae6abaad
-    - path: mediacontainer/mp4/videofile_test.go
-      input_hash: 4672c0960136d0beb5c7869693eb0aedf1948d5cdea675effaf9ff35ab16afba
-    - path: mediacontainer/mp4/mux.go
-      input_hash: 2eae78e644840a1975ce066a51861a1643bd6d985aac80626153b2b75130cc44
+    - path: mediaformat/mp4/videofile.go
+      input_hash: 5b7a77c7a4326ace72f09c9e350f82ed5092646c54179db1808415ef9dd18031
+    - path: internal/containertest/mp4_videofile_test.go
+      input_hash: 28a98bfb9ec208e7a6b592fd9aff3d9dbea6cbc8f87b208b83c150c281e6d1ad
+    - path: mediaformat/mp4/mux.go
+      input_hash: 13cbb77d7e28366f3d43003196923418594d816ace7d8b741244b29848fcb6b9
   exwebrtc-recorder-keyframe-test:
     state: passed
     method: integration
@@ -152,7 +152,7 @@ verification:
       note: Apple M3; run 2026-10-09
     basis:
     - path: capture/recorder.go
-      input_hash: 9ea4412e002c32d958fb8ede16acda86b6ca56c316a9040672b20d66a2668589
+      input_hash: 2345544933a0179cb86f35b12f218f7be2565cc3e11f80d2fb9e52a6a6401037
     - path: capture/recorder_test.go
       input_hash: 06d68707ed9d14805a7fbc92755794db99ad5b8eca29e142a4238261e99da54c
   capture-recorder-core-test:
@@ -170,9 +170,9 @@ verification:
       note: Apple M3, macOS 27, ffmpeg; run 2026-10-09 (go test ./... of the core module passes)
     basis:
     - path: capture/recorder.go
-      input_hash: 9ea4412e002c32d958fb8ede16acda86b6ca56c316a9040672b20d66a2668589
+      input_hash: 2345544933a0179cb86f35b12f218f7be2565cc3e11f80d2fb9e52a6a6401037
     - path: packetio.go
-      input_hash: 2462de8f9f95372e69490ec28509ce4d158b2736c5a851f560471f1ee610087a
+      input_hash: 5e89676c5726bf40ef8246eaafa37cdcc410caae6971999a07e5def37f3a1b35
     - path: capture/recorder_test.go
       input_hash: 06d68707ed9d14805a7fbc92755794db99ad5b8eca29e142a4238261e99da54c
   capture-deps-check:
@@ -192,7 +192,7 @@ verification:
         which capture does not import)
     basis:
     - path: go.mod
-      input_hash: 153196c513f12075f106d2d0aa17dd4283b15893bcaec5a3cedddca12ac43b62
+      input_hash: bdbe13e8bf712de4db460dcfe01d5c6adcac72ef2581c37f947ce22332bd877b
   capture-videofile-test:
     state: passed
     method: integration
@@ -203,14 +203,14 @@ verification:
       gpu: apple-silicon
     test: TestVideoFileRecordsCapture
     evidence:
-      path: mediacontainer/mp4/videofile_test.go
+      path: internal/containertest/mp4_videofile_test.go
       locator: TestVideoFileRecordsCapture
       note: 2026-10-09 - the former TestRecorderWritesMP4, unchanged apart from the sink constructor
     basis:
-    - path: mediacontainer/mp4/videofile.go
-      input_hash: ee6fdd1d8ee49fd15ee36e920a7d0e32e34e326adbd002a9e22c9720ae6abaad
-    - path: mediacontainer/mp4/videofile_test.go
-      input_hash: 4672c0960136d0beb5c7869693eb0aedf1948d5cdea675effaf9ff35ab16afba
+    - path: mediaformat/mp4/videofile.go
+      input_hash: 5b7a77c7a4326ace72f09c9e350f82ed5092646c54179db1808415ef9dd18031
+    - path: internal/containertest/mp4_videofile_test.go
+      input_hash: 28a98bfb9ec208e7a6b592fd9aff3d9dbea6cbc8f87b208b83c150c281e6d1ad
   capture-record-run:
     state: passed
     method: manual
@@ -226,7 +226,7 @@ verification:
       note: 2026-10-09 - 137 frames, 0 dropped, 3 s; ffprobe h264 1280x720 137 frames 3.000 s
     basis:
     - path: examples/record/main.go
-      input_hash: ceaeda4de9307142444076eb9650b89c7d5ea8d9ddd34a81c4c8e46fe7b3a6e6
+      input_hash: 7a40f62582f0d2071de79e53b6be865ff3b8f100553e3e7e7edd645219d0b60a
 open_questions:
   exscreen-hidpi-capture:
     text: Should the recorder capture at the device pixel size (ebiten.Monitor().DeviceScaleFactor())

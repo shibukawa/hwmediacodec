@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 )
 
 // Playlist keeps a sliding window of fMP4 segments in memory and serves

@@ -247,8 +247,8 @@ what is there under the names below):
 - libfdk-aac has one rate control worth the name here, which holds the
   bitrate on average; `VBR` and `CBR` both select it. Its delay (2048
   samples) is measured on the first encoder.
-- `HWMEDIACODEC_AUDIO_BACKENDS` restricts and orders the audio backends:
-  `HWMEDIACODEC_AUDIO_BACKENDS=libopus,fdk-aac` decodes AAC with the FDK
+- `AUDIOCODEC_BACKENDS` restricts and orders the audio backends of
+  `audiocodec`: `AUDIOCODEC_BACKENDS=libopus,fdk-aac` decodes AAC with the FDK
   library.
 - See [AAC and licences](GUIDE.md#aac-and-licences) for why the AAC
   backends only use libraries that are already installed.

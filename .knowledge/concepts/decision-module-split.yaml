@@ -1,0 +1,84 @@
+id: decision:module-split
+type: decision
+title: mediaformat and audiocodec split out of hwmediacodec as modules of their own
+summary: 'Asked for by the author on 2026-11-30 (このリポジトリのパッケージから2つのパッケージを切り出したい。.gitとしては同じ場所で良く、各フォルダにgo.modを配置する形で),
+  with a table: mediaformat splits and assembles containers (WebM/Matroska, MP4/M4A, Ogg (new), ADTS,
+  IVF, the AAC AudioSpecificConfig/esds and OpusHead) in pure Go with no dependency (mp4ff removed); audiocodec
+  converts packets and PCM for Opus and AAC with purego and x/sys and no other dependency. Both are directories
+  of this repository with their own go.mod.'
+lifecycle: accepted
+authority: authored
+aliases:
+- module split
+- モジュール分割
+- mediaformat
+- audiocodec
+- 切り出し
+facts:
+  answers:
+    text: 'Asked and answered 2026-11-30: (1) audiocodec takes every platform''s audio, iOS, Android and
+      the browser included (recommended option); (2) the old core packages (mediacontainer/*, encoding/adts,
+      encoding/annexb, hwmediacodec.NewAudioDecoder/NewAudioEncoder and the audio types) are removed, not
+      wrapped, pre-1.0 (recommended option); (3) the Annex-B to avcC/hvcC bridge with the SPS size parse
+      lives in mediaformat (recommended option).'
+  shared-types:
+    text: 'mediaformat.Codec is a type alias of string (H264="h264" ... Opus="opus"); hwmediacodec.Codec
+      and audiocodec.Codec are the same alias, so codec names pass between the modules. hwmediacodec.Packet
+      and the PacketReader/Seeker/Writer interfaces are aliases of mediaformat''s. audiocodec.Packet and
+      audiocodec.Format have exactly the fields of mediaformat.Packet and mediaformat.AudioFormat, so a
+      plain conversion (audiocodec.Packet(p), mediaformat.AudioFormat(enc.Format())) crosses; audiocodec
+      cannot share the types because it depends on nothing. hwmediacodec.ErrInvalidData/ErrUnsupported are
+      mediaformat''s; audiocodec has its own errors (ErrAgain etc.), so audio loops must test audiocodec.ErrAgain.'
+  core-changes:
+    text: 'Packet lost its private display-order field: the reorder layer hands the key to the backend decoder
+      through codec.OrderSetter before Send (backends embed codec.OrderHolder). The core module requires
+      mediaformat and audiocodec (playback uses both) and keeps mp4ff for internal/imageitem (HEIF/AVIF).
+      Package layout of mediaformat: root (types), mp4, webm, ogg, adts, ivf, annexb, aac, opus, internal/{av1,bitstream,timescale,fftest}
+      (av1 and bitstream are copies of the core''s). audiocodec: root API, internal/{codec,aac,opus,audiotoolbox,fdkaac,libavcodec,libopus,mediafoundation,mediacodec,webcodecs,audioutil,audiocmp,testutil};
+      the Media Foundation, MediaCodec and WebCodecs audio code was split from the video backends with copies
+      of the bindings it needs. AUDIOCODEC_BACKENDS replaces HWMEDIACODEC_AUDIO_BACKENDS. Tests that need
+      codecs and containers together moved to internal/containertest in the core module.'
+  mp4-fix:
+    text: 'Found while verifying: ffmpeg 8 trims the padding of the last audio packet with the edit list''s
+      segment duration, which the demuxer ignored (TestAudioTrackDecode, TestAudioStreamLoops, TestAudioStreamTimeLine,
+      TestPlayerLoopsWithSound failed on main on this machine). mediaformat/mp4 now ends PresentationLength
+      at the end of a single media edit and shortens the Duration of packets past it. The writer still records
+      a short last packet in stts (TestAudioMuxRoundTrip relies on it); ffmpeg then plays the Opus padding.'
+open_questions:
+  release:
+    text: The new modules have no tag yet; go.work replaces audiocodec/mediaformat v0.1.0 with the working
+      tree, and GOWORK=off builds fail until mediaformat/v0.1.0 and audiocodec/v0.1.0 are tagged and the
+      other modules bumped (feedback release flow).
+    state: open
+verification:
+  split-macos:
+    state: passed
+    method: integration
+    authority: observed
+    scope:
+      platform: darwin
+    test: go test for every module of the workspace; go vet for darwin, linux, windows, js (and the mediacodec_typecheck tag)
+    evidence:
+      path: mediaformat/mp4/audiocopy_test.go
+      note: '2026-11-30 on Apple Silicon with Homebrew ffmpeg: mediaformat, audiocodec, ebitenvideo, net/webrtc,
+        cmd/hwmediacodec and examples pass; core passes except TestEncodeRGBAInput, which fails on main
+        too. vet is clean everywhere except net/webrtc for js, as on main. Linux, Windows, Android and browser
+        were built and vetted, not run.'
+    basis:
+    - path: mediaformat/mp4/audiocopy_test.go
+      input_hash: faee32e189a42036e371132a828e5cca0b2d8b958fafa8f70ca8fd0d3b38e3c5
+    - path: mediaformat/ogg/ogg_test.go
+      input_hash: 69012d19152dcdd8c10527f158b25f3dfb0968cd9616aca6b7cd160556985423
+    - path: mediaformat/mp4/box.go
+      input_hash: ba794148e4f00d24d307eff013dc27134bf716cedb650dbf5bda955542e713c9
+    - path: audiocodec/audiocodec.go
+      input_hash: f8850525f106a2ba9eec498a463e60dbc2d08a5c1c75a5859605b90b027db119
+relations:
+- relation: part_of
+  to: requirement:hwmediacodec
+- relation: constrained_by
+  to: decision:audio-codecs
+- relation: depends_on
+  to: component:mediacontainer
+- relation: depends_on
+  to: component:audio

@@ -164,9 +164,9 @@ verification:
     - path: internal/pixconv/yuv.go
       input_hash: 368d35aecc0d41aa10a570d1ebfa86fd525a9de5f2e5f1d369cc282cab449dbd
     - path: internal/pixconv/decoder.go
-      input_hash: 9cdcd98f65fe64e0f6fb5047f04a349113dcbdfdc5db43c5b257146e21e93a52
+      input_hash: 019e70bc6a12b1460edd7efd6a3e4828f3e4ffc6fe802e54c97adbef28358f33
     - path: internal/pixconv/yuv_test.go
-      input_hash: d057cb80a9b3421898e353fe1ec16a88f61e5d10222df9ca3374a59f849d1053
+      input_hash: d67f9a48862418ff5fbb2c3f68921bf3eb18f5521fd37801ecd05381040708c3
   decrgb-selection-test:
     state: passed
     method: unit
@@ -180,7 +180,7 @@ verification:
       note: fake backends; run 2026-10-10
     basis:
     - path: hwmediacodec.go
-      input_hash: caf9a656ec615acdd0f367f7f6753f9e741af29e6f47b697070aceb99f7b0cc4
+      input_hash: eee641c7646515e7780b8d7940f727dd8ffcc69ec684edca0e554e72e9355d1b
     - path: convert_test.go
       input_hash: 1cbdacb5dce4728d89c164033f37ae13b131e7efdbcfb5d1c5240d12a59ac19b
   decrgb-videotoolbox-comparison-test:
@@ -208,7 +208,7 @@ verification:
     - path: internal/pixconv/yuv.go
       input_hash: 368d35aecc0d41aa10a570d1ebfa86fd525a9de5f2e5f1d369cc282cab449dbd
     - path: internal/pixconv/decoder.go
-      input_hash: 9cdcd98f65fe64e0f6fb5047f04a349113dcbdfdc5db43c5b257146e21e93a52
+      input_hash: 019e70bc6a12b1460edd7efd6a3e4828f3e4ffc6fe802e54c97adbef28358f33
   decrgb-vaapi-fake-driver-test:
     state: passed
     method: integration
@@ -224,9 +224,9 @@ verification:
         GPU involved; run 2026-10-10
     basis:
     - path: fakevaapi_linux_test.go
-      input_hash: 139a331ad708290399b189f608e9d9ab1a998371657672c25fae93f550eae680
+      input_hash: 31087555b3eae8253ec037fc355d0a0a8064bb46639a69a576a363ee406a3936
     - path: hwmediacodec.go
-      input_hash: caf9a656ec615acdd0f367f7f6753f9e741af29e6f47b697070aceb99f7b0cc4
+      input_hash: eee641c7646515e7780b8d7940f727dd8ffcc69ec684edca0e554e72e9355d1b
   decrgb-hardware-run:
     state: not_run
     method: manual
@@ -240,7 +240,7 @@ verification:
         streams, that the backend returns the samples unscaled.'
     basis:
     - path: internal/pixconv/decoder.go
-      input_hash: 9cdcd98f65fe64e0f6fb5047f04a349113dcbdfdc5db43c5b257146e21e93a52
+      input_hash: 019e70bc6a12b1460edd7efd6a3e4828f3e4ffc6fe802e54c97adbef28358f33
   encrgb-pixconv-unit-test:
     state: passed
     method: unit
@@ -274,7 +274,7 @@ verification:
       note: fake backends; run 2026-10-09
     basis:
     - path: hwmediacodec.go
-      input_hash: caf9a656ec615acdd0f367f7f6753f9e741af29e6f47b697070aceb99f7b0cc4
+      input_hash: eee641c7646515e7780b8d7940f727dd8ffcc69ec684edca0e554e72e9355d1b
     - path: convert_test.go
       input_hash: 1cbdacb5dce4728d89c164033f37ae13b131e7efdbcfb5d1c5240d12a59ac19b
   encrgb-videotoolbox-roundtrip-test:
@@ -302,7 +302,7 @@ verification:
     - path: internal/pixconv/pixconv.go
       input_hash: f35a9175f3aa0504f1becaeedb8819638c4f09a1a11169282b2a92c7c0e796f3
     - path: internal/videotoolbox/encoder.go
-      input_hash: 73121eac7ac674b83611ec6cb369eab91cdc260c643a58b0856868ba24730153
+      input_hash: 9e96eb8072b8a071c0593bf3f58e6cf8f26ed24b3c723d2c560631f386d6c877
   encrgb-vaapi-fake-driver-test:
     state: passed
     method: integration
@@ -318,11 +318,11 @@ verification:
         GPU involved; run 2026-10-09
     basis:
     - path: fakevaapi_linux_test.go
-      input_hash: 139a331ad708290399b189f608e9d9ab1a998371657672c25fae93f550eae680
+      input_hash: 31087555b3eae8253ec037fc355d0a0a8064bb46639a69a576a363ee406a3936
     - path: internal/vaapi/encoder.go
-      input_hash: a93f8bb8db6c8f7370f33ac74fb0f6453faec5b13f437079655c60e7d4c4db43
+      input_hash: 6f93898a82790fe52306c3e3519be44e682d3b7b3f24313aca36f24a89d19476
     - path: internal/vaapi/hevcenc.go
-      input_hash: a6e83b2e24bc16ca53edef8ac97b6051cd4d91407fb421010df8a840c214625c
+      input_hash: b63da82f460f670c9131fbcf65ba1b1a36f82ed483103e409ceb70a861eff82b
   encrgb-windows-hardware-run:
     state: not_run
     method: manual
@@ -338,11 +338,11 @@ verification:
         the webrtc sample asks.'
     basis:
     - path: internal/mediafoundation/encoder.go
-      input_hash: 7332d85e3a9f053e43c9ae1b137f6baf85898f723c98748e67a305e7ad0df4c3
+      input_hash: 7d84a285eb81ad193031906a79b814068d96594d204ca51f4f1ef9450885079d
     - path: internal/vpl/encparam.go
       input_hash: f569cb7a7bc117241ddb9a12e43cf81486934207c9b14799a1ba7977cd2c89b3
     - path: internal/vpl/vpl_test.go
-      input_hash: 30d05e3857414ef5eabf7126b020d8a9a4d1951c2f8aadff0bdddd42af1fe5f6
+      input_hash: 554ae3f7864aa47df984359e44514093a5ef9b7a3e663696a978d4a43c49ec5d
 open_questions:
   decrgb-full-range-nv12:
     text: Do Media Foundation (DXVA), NVDEC, VA-API and Intel VPL return full-range streams as full-range

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/mediaformat"
 )
 
 func TestReportMarkdown(t *testing.T) {
@@ -14,7 +15,7 @@ func TestReportMarkdown(t *testing.T) {
 		{Backend: "mediafoundation", Codec: hwmediacodec.H264, Direction: hwmediacodec.Decode, Hardware: true},
 		{Backend: "mediafoundation", Codec: hwmediacodec.H264, Direction: hwmediacodec.Encode, Hardware: true,
 			Device: "AMD Radeon(TM) Graphics (AMDh264Encoder)"},
-		{Backend: "mediafoundation", Codec: hwmediacodec.AAC, Direction: hwmediacodec.Decode},
+		{Backend: "mediafoundation", Codec: mediaformat.AAC, Direction: hwmediacodec.Decode},
 	}, nil)
 	if b := r.Backend(hwmediacodec.H264, hwmediacodec.Encode); b != "mediafoundation" {
 		t.Errorf("Backend: %q", b)

@@ -6,9 +6,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/shibukawa/hwmediacodec/encoding/annexb"
 	"github.com/shibukawa/hwmediacodec/internal/codec"
 	"github.com/shibukawa/hwmediacodec/internal/h264"
+	"github.com/shibukawa/hwmediacodec/mediaformat/annexb"
 )
 
 type retryDecoder struct {
@@ -19,7 +19,7 @@ type retryDecoder struct {
 }
 
 func (d *retryDecoder) Send(ctx context.Context, p codec.Packet) error {
-	d.orders = append(d.orders, codec.PacketOrder(p))
+	d.orders = append(d.orders, d.PacketOrder())
 	if d.sendErr != nil {
 		return d.sendErr
 	}
@@ -67,7 +67,7 @@ func retryHEVCPacket(t *testing.T) codec.Packet {
 func TestSendFailureDoesNotAdvanceTracker(t *testing.T) {
 	for _, c := range []codec.Codec{codec.H264, codec.HEVC} {
 		for _, sendErr := range []error{codec.ErrAgain, context.Canceled} {
-			t.Run(c.String()+"/"+sendErr.Error(), func(t *testing.T) {
+			t.Run(c+"/"+sendErr.Error(), func(t *testing.T) {
 				p := retryH264Packet()
 				if c == codec.HEVC {
 					p = retryHEVCPacket(t)

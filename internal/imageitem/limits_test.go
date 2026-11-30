@@ -217,7 +217,7 @@ func ilocFlood(items int) []byte {
 // took 20 seconds to walk; the extents must now be refused at once.
 func TestIlocRejectsFreeExtents(t *testing.T) {
 	start := time.Now()
-	_, err := DecodeConfig(bytes.NewReader(ilocFlood(20000)), 0, Limits{})
+	_, err := DecodeConfig(bytes.NewReader(ilocFlood(20000)), "", Limits{})
 	if err == nil || !strings.Contains(err.Error(), "without a length field") {
 		t.Errorf("DecodeConfig = %v, want a refusal of the length-less extents", err)
 	}

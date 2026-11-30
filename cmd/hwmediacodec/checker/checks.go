@@ -16,15 +16,17 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
 	"github.com/shibukawa/hwmediacodec/cmd/hwmediacodec/assets"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 )
 
 // The environment variables that restrict the root package to some
 // backends; each check runs once per backend that reports the codec.
 const (
 	backendsEnv      = "HWMEDIACODEC_BACKENDS"
-	audioBackendsEnv = "HWMEDIACODEC_AUDIO_BACKENDS"
+	audioBackendsEnv = "AUDIOCODEC_BACKENDS"
 )
 
 // checkTimeout bounds one check, so that a hung driver shows as a failure
@@ -70,12 +72,12 @@ func CodecName(c hwmediacodec.Codec) string {
 		return "HEVC"
 	case hwmediacodec.AV1:
 		return "AV1"
-	case hwmediacodec.AAC:
+	case mediaformat.AAC:
 		return "AAC"
-	case hwmediacodec.Opus:
+	case mediaformat.Opus:
 		return "Opus"
 	}
-	return c.String()
+	return c
 }
 
 // Checker runs the automatic checks and writes their results to R.
@@ -125,7 +127,7 @@ func anyBackend(env string, fn func() error) error {
 // Run probes the machine and runs every automatic check in turn; it
 // takes about a minute on a machine with every codec.
 func (k *Checker) Run(ctx context.Context) {
-	caps, err := hwmediacodec.Probe(ctx)
+	caps, err := Probe(ctx)
 	k.R.SetProbe(caps, err)
 
 	for _, cl := range Clips() {
@@ -142,10 +144,10 @@ func (k *Checker) Run(ctx context.Context) {
 			return k.roundTrip(ctx, c)
 		})
 	}
-	k.each("Audio", hwmediacodec.AAC, hwmediacodec.Decode, audioBackendsEnv, func(ctx context.Context) (Status, string) {
+	k.each("Audio", mediaformat.AAC, hwmediacodec.Decode, audioBackendsEnv, func(ctx context.Context) (Status, string) {
 		return decodeClipAudio(ctx)
 	})
-	for _, c := range []hwmediacodec.Codec{hwmediacodec.AAC, hwmediacodec.Opus} {
+	for _, c := range []hwmediacodec.Codec{mediaformat.AAC, mediaformat.Opus} {
 		k.each("Audio", c, hwmediacodec.Encode, audioBackendsEnv, func(ctx context.Context) (Status, string) {
 			return audioRoundTrip(ctx, c)
 		})
@@ -179,7 +181,7 @@ func (k *Checker) each(section string, c hwmediacodec.Codec, dir hwmediacodec.Di
 
 // Outcome turns an error into a result: ErrUnsupported is not a failure.
 func Outcome(err error) (Status, string) {
-	if errors.Is(err, hwmediacodec.ErrUnsupported) {
+	if errors.Is(err, hwmediacodec.ErrUnsupported) || errors.Is(err, audiocodec.ErrUnsupported) {
 		return Unsupported, err.Error()
 	}
 	return Failed, err.Error()
@@ -478,12 +480,12 @@ func lumaPSNR(a, b *hwmediacodec.Frame) float64 {
 
 // decodeAudio feeds every packet of src to dec and returns the number of
 // samples per channel and their RMS level (full scale is 1).
-func decodeAudio(ctx context.Context, dec hwmediacodec.AudioDecoder, src hwmediacodec.PacketReader) (samples int, rms float64, err error) {
+func decodeAudio(ctx context.Context, dec audiocodec.Decoder, src hwmediacodec.PacketReader) (samples int, rms float64, err error) {
 	var sum float64
 	var count int
-	take := func(f *hwmediacodec.AudioFrame) {
+	take := func(f *audiocodec.Frame) {
 		samples += f.Samples()
-		if f.Format == hwmediacodec.S16 {
+		if f.Format == audiocodec.S16 {
 			for _, v := range f.Int16s() {
 				x := float64(v) / 32768
 				sum += x * x
@@ -498,7 +500,7 @@ func decodeAudio(ctx context.Context, dec hwmediacodec.AudioDecoder, src hwmedia
 	drain := func() error {
 		for {
 			f, err := dec.Receive(ctx)
-			if errors.Is(err, hwmediacodec.ErrAgain) || err == io.EOF {
+			if errors.Is(err, audiocodec.ErrAgain) || err == io.EOF {
 				return nil
 			}
 			if err != nil {
@@ -516,8 +518,8 @@ func decodeAudio(ctx context.Context, dec hwmediacodec.AudioDecoder, src hwmedia
 			return 0, 0, err
 		}
 		for {
-			err := dec.Send(ctx, p)
-			if errors.Is(err, hwmediacodec.ErrAgain) {
+			err := dec.Send(ctx, audiocodec.Packet(p))
+			if errors.Is(err, audiocodec.ErrAgain) {
 				if err := drain(); err != nil {
 					return 0, 0, err
 				}
@@ -562,7 +564,7 @@ func decodeClipAudio(ctx context.Context) (Status, string) {
 		return Failed, "the bundled clip has no audio track"
 	}
 	format := a.Format()
-	dec, err := hwmediacodec.NewAudioDecoder(ctx, format)
+	dec, err := audiocodec.NewDecoder(ctx, audiocodec.Format(format))
 	if err != nil {
 		return Outcome(err)
 	}
@@ -594,7 +596,7 @@ func audioRoundTrip(ctx context.Context, c hwmediacodec.Codec) (Status, string) 
 		pcm[2*i+1] = int16(8000 * math.Sin(2*math.Pi*660*t))
 	}
 	in := 8000.0 / 32768 / math.Sqrt2
-	enc, err := hwmediacodec.NewAudioEncoder(ctx, c, rate, channels)
+	enc, err := audiocodec.NewEncoder(ctx, c, rate, channels)
 	if err != nil {
 		return Outcome(err)
 	}
@@ -603,21 +605,21 @@ func audioRoundTrip(ctx context.Context, c hwmediacodec.Codec) (Status, string) 
 	drain := func() error {
 		for {
 			p, err := enc.Receive(ctx)
-			if errors.Is(err, hwmediacodec.ErrAgain) || err == io.EOF {
+			if errors.Is(err, audiocodec.ErrAgain) || err == io.EOF {
 				return nil
 			}
 			if err != nil {
 				return err
 			}
-			out = append(out, p)
+			out = append(out, hwmediacodec.Packet(p))
 		}
 	}
 	const chunk = rate / 10
 	for i := 0; i < rate*seconds; i += chunk {
-		f := hwmediacodec.S16Frame(pcm[i*channels:(i+chunk)*channels], rate, channels, int64(i))
+		f := audiocodec.S16Frame(pcm[i*channels:(i+chunk)*channels], rate, channels, int64(i))
 		for {
 			err := enc.Send(ctx, f)
-			if errors.Is(err, hwmediacodec.ErrAgain) {
+			if errors.Is(err, audiocodec.ErrAgain) {
 				if err := drain(); err != nil {
 					return Failed, err.Error()
 				}
@@ -651,10 +653,10 @@ func audioRoundTrip(ctx context.Context, c hwmediacodec.Codec) (Status, string) 
 	var samples int
 	var rms float64
 	err = func() error {
-		dec, err := hwmediacodec.NewAudioDecoder(ctx, format)
-		if errors.Is(err, hwmediacodec.ErrUnsupported) {
+		dec, err := audiocodec.NewDecoder(ctx, audiocodec.Format(format))
+		if errors.Is(err, audiocodec.ErrUnsupported) {
 			err = anyBackend(audioBackendsEnv, func() error {
-				dec, err = hwmediacodec.NewAudioDecoder(ctx, format)
+				dec, err = audiocodec.NewDecoder(ctx, audiocodec.Format(format))
 				return err
 			})
 		}
@@ -665,7 +667,7 @@ func audioRoundTrip(ctx context.Context, c hwmediacodec.Codec) (Status, string) 
 		samples, rms, err = decodeAudio(ctx, dec, &packets{codec: c, pkts: out, scale: int32(rate)})
 		return err
 	}()
-	if errors.Is(err, hwmediacodec.ErrUnsupported) {
+	if errors.Is(err, audiocodec.ErrUnsupported) {
 		return Passed, encoded + "; no decoder here to check the stream"
 	}
 	if err != nil {
@@ -677,4 +679,18 @@ func audioRoundTrip(ctx context.Context, c hwmediacodec.Codec) (Status, string) 
 		return Failed, detail + ": the sound does not match"
 	}
 	return Passed, detail
+}
+
+// Probe lists the video engines of hwmediacodec and the audio codecs of
+// audiocodec in one list, the audio ones as software capabilities.
+func Probe(ctx context.Context) ([]hwmediacodec.Capability, error) {
+	caps, err := hwmediacodec.Probe(ctx)
+	if err != nil {
+		return caps, err
+	}
+	audio, err := audiocodec.Probe(ctx)
+	for _, a := range audio {
+		caps = append(caps, hwmediacodec.Capability{Backend: a.Backend, Codec: a.Codec, Direction: hwmediacodec.Direction(a.Direction)})
+	}
+	return caps, err
 }

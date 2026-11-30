@@ -11,8 +11,9 @@ import (
 	"time"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
-	"github.com/shibukawa/hwmediacodec/mediacontainer/mp4"
+	"github.com/shibukawa/hwmediacodec/mediaformat/mp4"
 )
 
 // fakeDevice plays an AudioStream like an audio device, on the test's
@@ -142,7 +143,7 @@ func TestPlayerFollowsAudioDevice(t *testing.T) {
 	pcm := testutil.AudioSignal(rate, channels, rate*frames/30)
 	d := movie(t, pcm, rate, channels, frames)
 	v := d.Video()
-	p, err := New(v.PacketSource(), WithAudio(d.Audio().PacketSource()), WithAudioFormat(hwmediacodec.S16))
+	p, err := New(v.PacketSource(), WithAudio(d.Audio().PacketSource()), WithAudioFormat(audiocodec.S16))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -264,7 +265,7 @@ func TestPlayerWithoutReadyDevice(t *testing.T) {
 	const rate, channels, frames = 48000, 2, 90
 	pcm := testutil.AudioSignal(rate, channels, rate*frames/30)
 	d := movie(t, pcm, rate, channels, frames)
-	p, err := New(d.Video().PacketSource(), WithAudio(d.Audio().PacketSource()), WithAudioFormat(hwmediacodec.S16))
+	p, err := New(d.Video().PacketSource(), WithAudio(d.Audio().PacketSource()), WithAudioFormat(audiocodec.S16))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -316,7 +317,7 @@ func TestPlayerLoopsWithSound(t *testing.T) {
 	pcm := testutil.AudioSignal(rate, channels, rate*frames/30)
 	d := movie(t, pcm, rate, channels, frames)
 	v := d.Video()
-	p, err := New(v.PacketSource(), WithAudio(d.Audio().PacketSource()), WithAudioFormat(hwmediacodec.S16), WithLoop())
+	p, err := New(v.PacketSource(), WithAudio(d.Audio().PacketSource()), WithAudioFormat(audiocodec.S16), WithLoop())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -158,7 +158,7 @@ func (Backend) NewEncoder(ctx context.Context, cfg codec.EncoderConfig) (codec.E
 		return nil, unsupported(cfg.Codec, codec.Encode, "input format "+cfg.InputFormat.String()+" is not supported; use NV12")
 	}
 	if _, ok := encodeCodecStrings(cfg.Codec, cfg.Profile, cfg.Width, cfg.Height, cfg.FrameRate); !ok {
-		return nil, unsupported(cfg.Codec, codec.Encode, "profile "+cfg.Profile.String()+" is not defined for "+cfg.Codec.String())
+		return nil, unsupported(cfg.Codec, codec.Encode, "profile "+cfg.Profile.String()+" is not defined for "+cfg.Codec)
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err

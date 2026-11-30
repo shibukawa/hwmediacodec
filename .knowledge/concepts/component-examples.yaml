@@ -332,7 +332,7 @@ verification:
         60 fps through the hardware decoder; the author reported H.264, HEVC, AAC and Opus OK, AV1 absent.'
     basis:
     - path: examples/mobile/check.go
-      input_hash: f6c2f191fbc56891b2a2918f3c198a0e7fb8f0753b6fbea0579490f6167c809e
+      input_hash: 7e0925d5156168d06f5e435cd006c4b6bc64cc4e081bb88bfc82ebec0d5e03d6
     - path: examples/internal/checker/playback.go
       input_hash: a54e2c1e95f35fbfb5d35af0b6bca714adce691e356dd9b481af8e32a1d6aaf2
     - path: examples/mobile/ios/HWMediaCodecPlayer/AppDelegate.swift
@@ -356,11 +356,11 @@ verification:
         quad. No console messages.'
     basis:
     - path: examples/player/main.go
-      input_hash: 1a1bb985534e710e4e65c2f48b872d0a101b1983df79d9e2a2acf436398d4c82
+      input_hash: 484e8f4f9a95aa4060dcb18aae6575928ace3fa38a1e591c4358ad3458d347f5
     - path: playback/source.go
-      input_hash: 136d62719405e7beee38bd6e86ca3e1906bed87ab19e074bc50168487245dac7
+      input_hash: c192ebc888623c317cc2f234aaa20b6efdddb5294bcad1a01944ab302fea10ac
     - path: internal/webcodecs/decoder.go
-      input_hash: 1af74611e07517c8d885bd7bbc47afc5984bc31f6cfddb39c9c134b50c58af37
+      input_hash: 4e0651535eae2da4405076280eafdf21ef2def1c2df5947f4357be6cbace3738
   browser-bundled-clip-fallback:
     state: passed
     method: integration
@@ -382,9 +382,9 @@ verification:
     - path: examples/assets/assets_test.go
       input_hash: 356b2138a5c1784d2f2efa9990e0959cb0e3040073f7603b7fafd046a3cbdf78
     - path: examples/internal/bundled/bundled.go
-      input_hash: 7c496af2857489002c987f6a9f893b456007a7cd996bc57ff142df8c5a006de5
+      input_hash: 0135652da6e60665cbadd44685e52637fa0afe0da0fa25965d574cc224388f0f
     - path: examples/internal/bundled/bundled_test.go
-      input_hash: c9a7dbc71437fff23550ef82bb9fb1ba90c86414495c0670eb69cbdc5859b0dc
+      input_hash: f287f4e75f200876433d30511e7f0664f95ac0907bc2cd1ff1c1645e37e50eeb
   exmp4-convert-test:
     state: passed
     method: integration
@@ -401,13 +401,13 @@ verification:
         0.7 with B-frames; run 2026-10-09
     basis:
     - path: examples/convert/main.go
-      input_hash: 469cad54a148009e6025e514cdf6ac6a4f25bb2fa916d6a8f812065f3e79ea16
-    - path: mediacontainer/mp4/mux.go
-      input_hash: 2eae78e644840a1975ce066a51861a1643bd6d985aac80626153b2b75130cc44
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
+      input_hash: 1196059f547906d88e31b2cff374029e2458dc7f6d6c4fe413e4c8ed0334e115
+    - path: mediaformat/mp4/mux.go
+      input_hash: 13cbb77d7e28366f3d43003196923418594d816ace7d8b741244b29848fcb6b9
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
     - path: examples/convert/main_test.go
-      input_hash: 6dd544e6bcdb5674791eaa6bfb8693443ef7bf538d759aa57ed3a1ab9d5040c1
+      input_hash: fa1978c561f50823e5e3e4d1bf52fbb66087fc781987a61b2516be923fc35455
   exmp4-convert-1080p-run:
     state: passed
     method: manual
@@ -424,7 +424,7 @@ verification:
         duration 10.000 s, AAC 469 packets copied, ffmpeg decodes without errors, PSNR 47.1 dB
     basis:
     - path: examples/convert/main.go
-      input_hash: 469cad54a148009e6025e514cdf6ac6a4f25bb2fa916d6a8f812065f3e79ea16
+      input_hash: 1196059f547906d88e31b2cff374029e2458dc7f6d6c4fe413e4c8ed0334e115
   exmp4-thumbnails-test:
     state: passed
     method: integration
@@ -441,11 +441,11 @@ verification:
         vs ffmpeg's frames, -every 1.5s gives two files, -width 80 gives 80x60; run 2026-10-09
     basis:
     - path: examples/thumbnails/main.go
-      input_hash: 640a3826e3a6bf78c2b1be97378dd4536bea65783868237eaeabe4e64ff9aff4
+      input_hash: 296592fb79b3624ba2ae51c89a06da45a70164f4798eb8d420b363b59918faf4
     - path: examples/thumbnails/resize.go
       input_hash: ead55d9ed6cf9854418f51b65176edff8fdc6b98a527aa81ae6b8adcfc794e72
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
     - path: examples/thumbnails/main_test.go
       input_hash: ffa5745e0b1cc9dd1ec343b4a4dd5c50440611f4f309549e8f5ac505feed3cf8
   exscreen-record-run:
@@ -464,7 +464,7 @@ verification:
         h264 1280x720 278 frames 5.000 s; a frame extracted at n=120 shows the scene correctly
     basis:
     - path: examples/record/main.go
-      input_hash: ceaeda4de9307142444076eb9650b89c7d5ea8d9ddd34a81c4c8e46fe7b3a6e6
+      input_hash: 7a40f62582f0d2071de79e53b6be865ff3b8f100553e3e7e7edd645219d0b60a
     - path: examples/internal/fireworks/scene.go
       input_hash: bfef6b8c028a7a8bac73216ae111143bc83a6dedb3a6755c3c2c8f1022a839e1
   exfw-fireworks-unit-test:
@@ -508,7 +508,7 @@ verification:
     - path: examples/internal/fireworks/shader.go
       input_hash: fdd60fd3e663e55eefd7b11ac81b3dfde8430578eec9291e8e8d5f8d7c37c3ec
     - path: examples/record/main.go
-      input_hash: ceaeda4de9307142444076eb9650b89c7d5ea8d9ddd34a81c4c8e46fe7b3a6e6
+      input_hash: 7a40f62582f0d2071de79e53b6be865ff3b8f100553e3e7e7edd645219d0b60a
   extex-mesh-test:
     state: passed
     method: unit
@@ -543,7 +543,7 @@ verification:
         lit faces) and 10 s (shader) inspected
     basis:
     - path: examples/texture/main.go
-      input_hash: 639aa06bec4fe658c7b79d1e1736a26fb044c5d913f42b1a8437b20aa355e8fa
+      input_hash: 1ba5a6cd19162c1cb870353168c9e7786e0420439ef7d375b5de82aee1d76376
     - path: examples/texture/shader.go
       input_hash: c4392c51c348aed78cda72284bde579f37797365674597173e7ad0fa0b3d80df
     - path: examples/texture/mesh.go
@@ -567,9 +567,9 @@ verification:
         the pane itself rendered black and reported dropped frames because it was a hidden tab
     basis:
     - path: examples/webrtc/main.go
-      input_hash: 0efee88242a9e3eb9b70558d1054d96a19b8727971d6f9c81200c5e73c57daff
+      input_hash: e8f8863592316296d493e254f251d1eed56da2a29111f675a108b912d184c3a5
     - path: net/webrtc/broadcaster.go
-      input_hash: b8cd22748c6f88dd11cda1999e712351dc9ff54c29178c11f690be6316655b16
+      input_hash: b54036bd907333f78417b30bf414cb25c328c03b0ad2f6673ba911a58abd0a2d
   explayer-assets-container-test:
     state: passed
     method: unit
@@ -588,8 +588,8 @@ verification:
       input_hash: 3e244ca1acab9f5c2a46d9dfea0f581277fa7be76eccd60ec7702804e0dd42c4
     - path: examples/assets/assets_test.go
       input_hash: 356b2138a5c1784d2f2efa9990e0959cb0e3040073f7603b7fafd046a3cbdf78
-    - path: mediacontainer/mp4/demux.go
-      input_hash: 48d51f998a467ddbdc0a1ebc8331a239c83386ee68525e8fc030eec02f128e14
+    - path: mediaformat/mp4/demux.go
+      input_hash: 3fa3db9a8aff78f12d11e5bfaea77cd6bb773197d4254aafdaed2e9c84416e6d
   explayer-player-test:
     state: passed
     method: integration
@@ -605,7 +605,7 @@ verification:
       note: Apple M3; run 2026-10-09
     basis:
     - path: examples/player/main.go
-      input_hash: 1a1bb985534e710e4e65c2f48b872d0a101b1983df79d9e2a2acf436398d4c82
+      input_hash: 484e8f4f9a95aa4060dcb18aae6575928ace3fa38a1e591c4358ad3458d347f5
     - path: examples/player/main_test.go
       input_hash: 849377731d0cef2fd940a0c5570991b75eca366badc4db8c41aa56128288ee19
   explayer-mesh-test:
@@ -640,7 +640,7 @@ verification:
       note: 2026-10-09 on the M3 - 765 frames recorded, 0 dropped
     basis:
     - path: examples/texture/main.go
-      input_hash: 639aa06bec4fe658c7b79d1e1736a26fb044c5d913f42b1a8437b20aa355e8fa
+      input_hash: 1ba5a6cd19162c1cb870353168c9e7786e0420439ef7d375b5de82aee1d76376
     - path: examples/texture/shader.go
       input_hash: c4392c51c348aed78cda72284bde579f37797365674597173e7ad0fa0b3d80df
   imgconv-imgconv-test:
@@ -664,9 +664,9 @@ verification:
     - path: examples/imgconv/main.go
       input_hash: 13932424e4abcbb90a8ab62a8df0688ab4f4e20d1693e4ef6be69bbfe59237f8
     - path: examples/imgconv/main_test.go
-      input_hash: 78aa53f9771646d254035f6943b4e1a1b680aa94352993bd824170c8f0927956
+      input_hash: c9685deb4b21bdc579ced9016247e780088634a1255055243c17110ff015a28d
     - path: internal/imageitem/decode.go
-      input_hash: ddd12c0a7d1fa90d20694c25369cc93166e9a36e93946b688b88ff8e91761697
+      input_hash: 460b507d6a016f62c80610cf2f3ef32a7631e33c3d16680d2696046b70122b4a
   imgconv-imgconv-run:
     state: passed
     method: manual

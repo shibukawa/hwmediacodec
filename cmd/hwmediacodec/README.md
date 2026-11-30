@@ -21,7 +21,7 @@ One command for people who want to report how the library does on their
 machine. It runs three stages in one window and ends with a report:
 
 1. **Automatic**: `Probe`, then every check once per backend that reports
-   the codec (with `HWMEDIACODEC_BACKENDS` / `HWMEDIACODEC_AUDIO_BACKENDS`
+   the codec (with `HWMEDIACODEC_BACKENDS` / `AUDIOCODEC_BACKENDS`
    set to it, so a Windows machine with an NVIDIA card checks NVDEC/NVENC
    and Media Foundation separately). Decode: the bundled clip in H.264,
    HEVC and AV1, all 293 frames, which must come out in display order, at

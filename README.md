@@ -5,12 +5,14 @@
 ![A fireworks show recorded from an Ebitengine game, and the bundled waterfall clip decoded in hardware](docs/thumbnail.jpg)
 
 Hardware video decoding and encoding (H.264, HEVC, AV1) from Go, **without
-cgo**, plus the operating system's audio codecs (AAC, Opus) through the
-same API. One module for macOS, iOS, Android, Linux, Windows and the
-browser: the library loads the platform's codec engine at run time
-(VideoToolbox, MediaCodec, VA-API, Intel VPL, NVDEC/NVENC, Media
-Foundation, WebCodecs), so `CGO_ENABLED=0 go build` works and everything
-cross-compiles from one machine.
+cgo**, for macOS, iOS, Android, Linux, Windows and the browser: the
+library loads the platform's codec engine at run time (VideoToolbox,
+MediaCodec, VA-API, Intel VPL, NVDEC/NVENC, Media Foundation, WebCodecs),
+so `CGO_ENABLED=0 go build` works and everything cross-compiles from one
+machine. Two smaller modules of the repository go with it and stand on
+their own: [`mediaformat`](mediaformat) splits and assembles the files
+(MP4, WebM, Ogg, ADTS, IVF) in pure Go, and [`audiocodec`](audiocodec)
+decodes and encodes AAC and Opus with the operating system's codecs.
 
 <sub>The picture above was made with the library itself: the fireworks
 show was recorded from an Ebitengine game with `capture`, and both frames
@@ -56,7 +58,7 @@ AV1 decoding needs a GPU with an AV1 decoder (Apple M3, Radeon RX 6000,
 Intel Tiger Lake, GeForce RTX 30 and newer). AV1 encoding is wired up on
 VA-API only; Apple Silicon has no AV1 encoder.
 
-**Audio** (the OS's software codecs)
+**Audio** (the OS's software codecs, module [`audiocodec`](audiocodec))
 
 | Platform | Backend | AAC dec | AAC enc | Opus dec | Opus enc |
 | --- | --- | :-: | :-: | :-: | :-: |
@@ -184,8 +186,10 @@ _, err := hwmediacodec.CopyFrames(ctx, out, hwmediacodec.NewDecodeReader(dec, sr
 err = out.Flush(ctx)
 ```
 
-- Containers: MP4/MOV (`mediacontainer/mp4`, also fMP4 segments), WebM
-  with AV1 + Opus (`mediacontainer/webm`), IVF, ADTS (`.aac`), raw Annex-B.
+- Containers (module `mediaformat`, pure Go, no dependencies): MP4/MOV/M4A
+  (`mediaformat/mp4`, also fMP4 segments), WebM with AV1 + Opus
+  (`mediaformat/webm`), Ogg Opus (`mediaformat/ogg`), IVF, ADTS (`.aac`),
+  raw Annex-B (`mediaformat/annexb`).
   Images: HEIC and AVIF through the standard `image` package
   (`image/heif`, `image/avif`).
 - The library stops at frames and samples: no scaling, no resampling, no
@@ -210,26 +214,34 @@ err = out.Flush(ctx)
 
 | Import path | What it is |
 | --- | --- |
-| `github.com/shibukawa/hwmediacodec` | The codec API: `Probe`, `NewDecoder`, `NewEncoder`, `NewAudioDecoder`, `NewAudioEncoder`, packets and frames |
-| `.../encoding/annexb` | H.264/HEVC Annex-B byte streams: split into NAL units and access units, classify NAL units |
-| `.../encoding/adts` | AAC in ADTS framing (`.aac` files): reader and writer around the codec's packets |
-| `.../mediacontainer/mp4` | MP4/MOV demuxer and muxer around the codec's packets (video, AAC and Opus audio), fMP4 segmenter |
-| `.../mediacontainer/webm` | WebM demuxer and muxer for AV1 video and Opus audio |
-| `.../mediacontainer/ivf` | IVF reader and writer (AV1) |
+| `github.com/shibukawa/hwmediacodec` | The video codec API: `Probe`, `NewDecoder`, `NewEncoder`, packets and frames |
 | `.../image/heif` | HEIC still images (HEVC), registered with the standard `image` package |
 | `.../image/avif` | AVIF still images (AV1), registered with the standard `image` package |
 | `.../net/hls` | Live HLS playlist and HTTP handler over the fMP4 segments |
 | `.../playback` | Plays a stream against a clock: background decoding, pacing, seeking, looping; frames to show |
 | `.../capture` | Records what a renderer draws (an Ebitengine screen, for example) through the encoder into a sink |
+| `.../mediaformat` | Separate module, pure Go, no dependencies: codec names, packets, the audio stream format |
+| `.../mediaformat/mp4` | MP4/MOV/M4A demuxer and muxer (H.264, HEVC, AV1 video, AAC and Opus audio), fMP4 segmenter |
+| `.../mediaformat/webm` | WebM demuxer and muxer for AV1 video and Opus audio |
+| `.../mediaformat/ogg` | Ogg Opus reader and writer (`.opus`) |
+| `.../mediaformat/adts`, `.../mediaformat/ivf` | AAC in ADTS framing (`.aac` files); IVF (AV1) |
+| `.../mediaformat/annexb` | H.264/HEVC Annex-B byte streams: split into NAL units and access units, classify NAL units |
+| `.../mediaformat/aac`, `.../mediaformat/opus` | AudioSpecificConfig, esds and ADTS headers; OpusHead and packet durations |
+| `.../audiocodec` | Separate module: AAC and Opus decoding and encoding with the OS's codecs (purego, `x/sys`) |
 | `.../net/webrtc` | Separate module: one H.264 or HEVC stream broadcast to browsers over WebRTC (pion) |
 | `.../ebitenvideo` | Separate module: `playback` with the frames in an `*ebiten.Image` |
 | `.../cmd/hwmediacodec` | Separate module: the command-line tool and the machine check |
 | `.../examples` | Separate module: complete programs (converter, thumbnails, recorder, HLS and WebRTC servers, player, mobile app); see [examples/README.md](examples/README.md) |
 
-The core module depends on purego, `golang.org/x/sys` and, for the MP4 and
-image packages, [mp4ff](https://github.com/Eyevinn/mp4ff); all are pure Go.
-Ebitengine and pion are only pulled in by the separate modules. Go 1.27 or
-later.
+`mediaformat` depends on nothing but the standard library and
+`audiocodec` on purego and `golang.org/x/sys`; `hwmediacodec.Packet` and
+`Codec` are `mediaformat`'s, and `audiocodec.Packet` and `Format` have
+the fields of `mediaformat.Packet` and `AudioFormat`, so a conversion
+(`audiocodec.Packet(p)`) carries packets between the modules. The core
+module depends on purego, `golang.org/x/sys`, the two modules above and,
+for the image packages, [mp4ff](https://github.com/Eyevinn/mp4ff); all
+are pure Go. Ebitengine and pion are only pulled in by the separate
+modules. Go 1.27 or later.
 
 ## Documentation
 

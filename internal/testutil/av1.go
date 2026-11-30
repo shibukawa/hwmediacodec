@@ -118,7 +118,7 @@ func containerFormat(c codec.Codec) string {
 	case codec.AV1:
 		return "ivf"
 	}
-	panic("no container format for " + c.String())
+	panic("no container format for " + c)
 }
 
 // decoderArgs returns the ffmpeg input options that select the reference

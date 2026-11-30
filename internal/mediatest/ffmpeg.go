@@ -26,7 +26,9 @@ import (
 	"testing"
 
 	"github.com/shibukawa/hwmediacodec"
+	"github.com/shibukawa/hwmediacodec/audiocodec"
 	"github.com/shibukawa/hwmediacodec/internal/testutil"
+	"github.com/shibukawa/hwmediacodec/mediaformat"
 )
 
 // RequireFFmpeg skips the test when ffmpeg or ffprobe is missing.
@@ -292,14 +294,14 @@ func AudioStream(t testing.TB, path string) Stream {
 
 // DecodeAudio runs the Send/Receive loop of dec over every packet of src
 // and returns the frames in order.
-func DecodeAudio(t testing.TB, dec hwmediacodec.AudioDecoder, src hwmediacodec.PacketReader) []*hwmediacodec.AudioFrame {
+func DecodeAudio(t testing.TB, dec audiocodec.Decoder, src hwmediacodec.PacketReader) []*audiocodec.Frame {
 	t.Helper()
 	ctx := context.Background()
-	var frames []*hwmediacodec.AudioFrame
+	var frames []*audiocodec.Frame
 	drain := func() {
 		for {
 			f, err := dec.Receive(ctx)
-			if errors.Is(err, hwmediacodec.ErrAgain) || err == io.EOF {
+			if errors.Is(err, audiocodec.ErrAgain) || err == io.EOF {
 				return
 			}
 			if err != nil {
@@ -317,8 +319,8 @@ func DecodeAudio(t testing.TB, dec hwmediacodec.AudioDecoder, src hwmediacodec.P
 			t.Fatalf("ReadPacket %d: %v", n, err)
 		}
 		for {
-			err := dec.Send(ctx, p)
-			if errors.Is(err, hwmediacodec.ErrAgain) {
+			err := dec.Send(ctx, audiocodec.Packet(p))
+			if errors.Is(err, audiocodec.ErrAgain) {
 				drain()
 				continue
 			}
@@ -340,7 +342,7 @@ func DecodeAudio(t testing.TB, dec hwmediacodec.AudioDecoder, src hwmediacodec.P
 // samples per channel, the first at PTS pts (counted in samples), and
 // writes every packet to w, the ones Flush brings out included. It returns
 // the number of packets.
-func EncodeAudio(t testing.TB, enc hwmediacodec.AudioEncoder, pcm []int16, chunk int, pts int64, w hwmediacodec.PacketWriter) int {
+func EncodeAudio(t testing.TB, enc audiocodec.Encoder, pcm []int16, chunk int, pts int64, w hwmediacodec.PacketWriter) int {
 	t.Helper()
 	ctx := context.Background()
 	format := enc.Format()
@@ -348,13 +350,13 @@ func EncodeAudio(t testing.TB, enc hwmediacodec.AudioEncoder, pcm []int16, chunk
 	drain := func() {
 		for {
 			p, err := enc.Receive(ctx)
-			if errors.Is(err, hwmediacodec.ErrAgain) || err == io.EOF {
+			if errors.Is(err, audiocodec.ErrAgain) || err == io.EOF {
 				return
 			}
 			if err != nil {
 				t.Fatalf("Receive: %v", err)
 			}
-			if err := w.WritePacket(p); err != nil {
+			if err := w.WritePacket(mediaformat.Packet(p)); err != nil {
 				t.Fatalf("WritePacket: %v", err)
 			}
 			packets++
@@ -362,10 +364,10 @@ func EncodeAudio(t testing.TB, enc hwmediacodec.AudioEncoder, pcm []int16, chunk
 	}
 	for len(pcm) > 0 {
 		n := min(chunk*format.Channels, len(pcm))
-		f := hwmediacodec.S16Frame(pcm[:n], format.SampleRate, format.Channels, pts)
+		f := audiocodec.S16Frame(pcm[:n], format.SampleRate, format.Channels, pts)
 		for {
 			err := enc.Send(ctx, f)
-			if errors.Is(err, hwmediacodec.ErrAgain) {
+			if errors.Is(err, audiocodec.ErrAgain) {
 				drain()
 				continue
 			}

@@ -175,7 +175,7 @@ func (Backend) NewDecoder(ctx context.Context, cfg codec.DecoderConfig) (codec.D
 		err = unsupported(cfg.Codec, "the NVIDIA driver does not know AV1 ("+err.Error()+")")
 	}
 	if err == nil && caps.IsSupported == 0 {
-		err = unsupported(cfg.Codec, "the GPU ("+dev.name+") has no NVDEC engine for "+cfg.Codec.String()+" 8-bit 4:2:0")
+		err = unsupported(cfg.Codec, "the GPU ("+dev.name+") has no NVDEC engine for "+cfg.Codec+" 8-bit 4:2:0")
 	}
 	if err == nil {
 		err = ctx.Err()

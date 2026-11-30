@@ -135,7 +135,7 @@ func (Backend) NewDecoder(ctx context.Context, cfg codec.DecoderConfig) (codec.D
 	if !s.canDecode(cfg.Codec) {
 		desc := s.describe()
 		s.close()
-		return nil, unsupported(cfg.Codec, "the GPU runtime ("+desc+") has no hardware decoder for "+cfg.Codec.String())
+		return nil, unsupported(cfg.Codec, "the GPU runtime ("+desc+") has no hardware decoder for "+cfg.Codec)
 	}
 	if err := ctx.Err(); err != nil {
 		s.close()
