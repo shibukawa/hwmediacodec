@@ -413,8 +413,8 @@ func openTransform(dev *d3dDevice, c codec.Codec, info codecInfo) (*sys.IMFTrans
 }
 
 // attachD3D checks that the transform is synchronous and Direct3D 11 aware,
-// then hands it the device manager. It returns a reason when the transform
-// cannot be used.
+// turns on its low-latency mode, then hands it the device manager. It
+// returns a reason when the transform cannot be used.
 func attachD3D(t *sys.IMFTransform, mgr *sys.IMFDXGIDeviceManager) string {
 	var attrs *sys.IMFAttributes
 	if hr := t.GetAttributes(&attrs); hr.Failed() || attrs == nil {
@@ -422,6 +422,13 @@ func attachD3D(t *sys.IMFTransform, mgr *sys.IMFDXGIDeviceManager) string {
 	}
 	async, _ := attrs.UINT32(&sys.MF_TRANSFORM_ASYNC)
 	aware, _ := attrs.UINT32(&sys.MF_SA_D3D11_AWARE)
+	// Without low latency the Microsoft H.264 decoder holds pictures back
+	// until its DPB is full: the first came out after 15 access units of a
+	// 720p stream with B-frames (14 to 18 in others), so a player, or a
+	// pipeline that waits for a picture before it sends more, stalled. With
+	// it the decoder still bumps pictures in display order by the stream's
+	// reorder bound, and the first comes after 3.
+	attrs.SetUINT32(&sys.MF_LOW_LATENCY, 1)
 	attrs.Release()
 	if async != 0 {
 		return "asynchronous MFTs are not supported yet"

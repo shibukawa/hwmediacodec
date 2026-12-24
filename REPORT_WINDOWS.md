@@ -94,7 +94,12 @@ decoding whatever the vendor. `Probe` reports a decoder only when the GPU
 exposes the matching DXVA profile with NV12 output *and* a usable decoder
 MFT exists; `NewDecoder` fails with `ErrUnsupported` otherwise instead of
 decoding in software. The display order comes from the decoder itself, so
-`WithDecodeOrder` has no effect.
+`WithDecodeOrder` has no effect. The decoders run in low-latency mode
+(`MF_LOW_LATENCY`): without it the H.264 decoder held its pictures until its
+DPB was full, the first one after 15 access units of the waterfall clip
+(14 to 18 in other streams), and a pipeline that waits for a picture before
+it sends more stalled. With it the first comes after 3, still in display
+order (`TestDecodeLatency`; Snapdragon X2, 2026-12-24).
 
 Encoding drives the vendor's hardware encoder MFT (Intel Quick Sync Video,
 AMD, NVIDIA), which Media Foundation exposes as an asynchronous MFT: the
